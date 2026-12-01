@@ -59,6 +59,7 @@ type repositoryRequest struct {
 	ShortDescription *string   `json:"shortDescription,omitempty"`
 	PublicCodeURL    *string   `json:"publicCodeUrl,omitempty"`
 	IsFork           *bool     `json:"isFork,omitempty"`
+	Type             string    `json:"type,omitempty"`
 	Archived         *bool     `json:"archived,omitempty"`
 	OrganisationURI  string    `json:"organisationUri"`
 	CreatedAt        time.Time `json:"createdAt"`
@@ -284,13 +285,35 @@ func (clt APIClient) GetGitOrganisations() ([]common.Publisher, error) {
 	}
 }
 
-// PostRepository creates a new repository entry.
+// Repository types sent to the register in the type field. A repository that
+// is neither a fork nor a mirror has no type.
+const (
+	RepositoryTypeFork   = "FORK"
+	RepositoryTypeMirror = "MIRROR"
+)
+
+// repositoryType returns the type of a repository for the register. A mirror
+// takes precedence over a fork, because a mirror is a copy of the original.
+func repositoryType(isFork *bool, isMirror bool) string {
+	switch {
+	case isMirror:
+		return RepositoryTypeMirror
+	case derefBool(isFork):
+		return RepositoryTypeFork
+	default:
+		return ""
+	}
+}
+
+// PostRepository creates a new repository entry. isFork is still sent next to
+// type, so a register that does not know type yet keeps recognising forks.
 func (clt APIClient) PostRepository(
 	repoURL string,
 	name *string,
 	description *string,
 	publiccodeYml *string,
 	isFork *bool,
+	isMirror bool,
 	archived *bool,
 	organisationURI string,
 	createdAt time.Time,
@@ -303,6 +326,7 @@ func (clt APIClient) PostRepository(
 		ShortDescription: description,
 		PublicCodeURL:    publiccodeYml,
 		IsFork:           isFork,
+		Type:             repositoryType(isFork, isMirror),
 		Archived:         archived,
 		OrganisationURI:  organisationURI,
 		CreatedAt:        createdAt,
@@ -326,6 +350,7 @@ func (clt APIClient) PostRepository(
 		"description_present":  description != nil,
 		"publiccode_present":   publiccodeYml != nil,
 		"is_fork":              derefBool(isFork),
+		"type":                 repositoryType(isFork, isMirror),
 		"archived":             derefBool(archived),
 		"organisation":         organisationURI,
 	}).Debug("API request prepared")

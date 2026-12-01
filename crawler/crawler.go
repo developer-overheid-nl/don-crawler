@@ -366,6 +366,7 @@ func (c *Crawler) ProcessRepo(repository common.Repository) {
 		"description_present":  repoDesc != nil,
 		"publiccode_present":   publiccodeURL != nil,
 		"archived":             repository.IsArchived,
+		"mirror":               repository.IsMirror,
 	}).Debug("Repository prepared for API submission")
 
 	lastActivity := c.lastActivityFromGit(repository, cloneErr)
@@ -376,6 +377,7 @@ func (c *Crawler) ProcessRepo(repository common.Repository) {
 		repoDesc,
 		publiccodeURL,
 		&repository.IsFork,
+		repository.IsMirror,
 		&repository.IsArchived,
 		orgURI(repository.Publisher),
 		repository.CreatedAt,
