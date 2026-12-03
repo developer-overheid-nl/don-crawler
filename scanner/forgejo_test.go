@@ -101,6 +101,10 @@ func TestForgejoScanGroupOfReposPaginatesAndIncludesMirrors(t *testing.T) {
 		t.Fatalf("Name = %q, want Kiesraad/abacus", first.Name)
 	}
 
+	if first.IsMirror {
+		t.Fatal("IsMirror = true for a repository that is not a mirror")
+	}
+
 	if first.Title != "abacus" || first.Description != "desc abacus" {
 		t.Fatalf("Title/Description = %q/%q", first.Title, first.Description)
 	}
@@ -138,8 +142,8 @@ func TestForgejoScanGroupOfReposPaginatesAndIncludesMirrors(t *testing.T) {
 		t.Fatalf("Name = %q, want Kiesraad/mirrored", mirror.Name)
 	}
 
-	if !mirror.IsFork || !mirror.IsArchived {
-		t.Fatalf("IsFork/IsArchived = %t/%t, want true/true", mirror.IsFork, mirror.IsArchived)
+	if !mirror.IsFork || !mirror.IsArchived || !mirror.IsMirror {
+		t.Fatalf("IsFork/IsArchived/IsMirror = %t/%t/%t, want true/true/true", mirror.IsFork, mirror.IsArchived, mirror.IsMirror)
 	}
 }
 

@@ -47,6 +47,7 @@ type forgejoRepository struct {
 	DefaultBranch string    `json:"default_branch"`
 	Empty         bool      `json:"empty"`
 	Fork          bool      `json:"fork"`
+	Mirror        bool      `json:"mirror"`
 	Archived      bool      `json:"archived"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
@@ -332,6 +333,7 @@ func addForgejoRepository(
 		URL:          *originalURL,
 		CanonicalURL: *canonicalURL,
 		IsFork:       repo.Fork,
+		IsMirror:     repo.Mirror,
 		IsArchived:   repo.Archived,
 		GitBranch:    repo.DefaultBranch,
 		CreatedAt:    repo.CreatedAt,
