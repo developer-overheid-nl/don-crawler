@@ -507,6 +507,17 @@ func (c *Crawler) ensurePubliccodeFile(ctx context.Context, repository *common.R
 
 	statusCode, err := publiccodeGetStatusWithRetry(ctx, repository.FileRawURL, repository.Headers)
 
+	// Scanners that build the raw URL assume publiccode.yml; try publiccode.yaml as well.
+	if err == nil && statusCode == http.StatusNotFound {
+		if yamlURL, ok := common.AlternativePubliccodeURL(repository.FileRawURL); ok {
+			yamlStatus, yamlErr := publiccodeGetStatusWithRetry(ctx, yamlURL, repository.Headers)
+			if yamlErr == nil && yamlStatus == http.StatusOK {
+				repository.FileRawURL = yamlURL
+				statusCode = yamlStatus
+			}
+		}
+	}
+
 	if statusCode == http.StatusOK && err == nil {
 		applog.Event("crawler", "check_publiccode").WithFields(map[string]any{
 			applog.FieldRepository: repository.Name,
