@@ -71,14 +71,7 @@ func (scanner BitBucketScanner) ScanGroupOfRepos(
 			continue
 		}
 
-		opt := &bitbucket.RepositoryFilesOptions{
-			Owner:    owner,
-			RepoSlug: r.Slug,
-			Ref:      r.Mainbranch.Name,
-			Path:     "publiccode.yml",
-		}
-
-		res, err := scanner.client.Repositories.Repository.GetFileContent(opt)
+		fileName, err := scanner.bitbucketPubliccodeFileName(owner, r.Slug, r.Mainbranch.Name)
 		if err != nil {
 			applog.Event("bitbucket_scanner", "fetch_publiccode").WithFields(map[string]any{
 				applog.FieldRepository: r.Full_name,
@@ -88,26 +81,24 @@ func (scanner BitBucketScanner) ScanGroupOfRepos(
 			continue
 		}
 
-		if res != nil {
-			u, err := url.Parse(fmt.Sprintf("https://bitbucket.org/%s/%s.git", owner, r.Slug))
-			if err != nil {
-				return fmt.Errorf("failed to get canonical repo URL for %s: %w", url.String(), err)
-			}
+		u, err := url.Parse(fmt.Sprintf("https://bitbucket.org/%s/%s.git", owner, r.Slug))
+		if err != nil {
+			return fmt.Errorf("failed to get canonical repo URL for %s: %w", url.String(), err)
+		}
 
-			repositories <- common.Repository{
-				Name:         r.Full_name,
-				Title:        r.Name,
-				Description:  r.Description,
-				FileRawURL:   fmt.Sprintf("https://bitbucket.org/%s/%s/raw/%s/publiccode.yml", owner, r.Slug, r.Mainbranch.Name),
-				URL:          *u,
-				CanonicalURL: *u,
-				IsFork:       bitbucketRepositoryIsFork(&r),
-				IsArchived:   scanner.bitbucketRepositoryIsArchived(owner, r.Slug),
-				GitBranch:    r.Mainbranch.Name,
-				CreatedAt:    bitbucketTime(r.CreatedOnTime),
-				UpdatedAt:    bitbucketTime(r.UpdatedOnTime),
-				Publisher:    publisher,
-			}
+		repositories <- common.Repository{
+			Name:         r.Full_name,
+			Title:        r.Name,
+			Description:  r.Description,
+			FileRawURL:   fmt.Sprintf("https://bitbucket.org/%s/%s/raw/%s/%s", owner, r.Slug, r.Mainbranch.Name, fileName),
+			URL:          *u,
+			CanonicalURL: *u,
+			IsFork:       bitbucketRepositoryIsFork(&r),
+			IsArchived:   scanner.bitbucketRepositoryIsArchived(owner, r.Slug),
+			GitBranch:    r.Mainbranch.Name,
+			CreatedAt:    bitbucketTime(r.CreatedOnTime),
+			UpdatedAt:    bitbucketTime(r.UpdatedOnTime),
+			Publisher:    publisher,
 		}
 	}
 
@@ -140,38 +131,29 @@ func (scanner BitBucketScanner) ScanRepo(
 		return err
 	}
 
-	filesOpt := &bitbucket.RepositoryFilesOptions{
-		Owner:    owner,
-		RepoSlug: slug,
-		Ref:      "HEAD",
-		Path:     "publiccode.yml",
-	}
-
-	res, err := scanner.client.Repositories.Repository.GetFileContent(filesOpt)
+	fileName, err := scanner.bitbucketPubliccodeFileName(owner, slug, "HEAD")
 	if err != nil {
 		return fmt.Errorf("[%s]: no publiccode.yml: %w", url.String(), err)
 	}
 
-	if res != nil {
-		canonicalURL, err := url.Parse(fmt.Sprintf("https://bitbucket.org/%s/%s.git", owner, repo.Slug))
-		if err != nil {
-			return fmt.Errorf("failed to get canonical repo URL for %s: %w", url.String(), err)
-		}
+	canonicalURL, err := url.Parse(fmt.Sprintf("https://bitbucket.org/%s/%s.git", owner, repo.Slug))
+	if err != nil {
+		return fmt.Errorf("failed to get canonical repo URL for %s: %w", url.String(), err)
+	}
 
-		repositories <- common.Repository{
-			Name:         repo.Full_name,
-			Title:        repo.Name,
-			Description:  repo.Description,
-			FileRawURL:   fmt.Sprintf("https://bitbucket.org/%s/%s/raw/%s/publiccode.yml", owner, slug, repo.Mainbranch.Name),
-			URL:          url,
-			CanonicalURL: *canonicalURL,
-			IsFork:       bitbucketRepositoryIsFork(repo),
-			IsArchived:   scanner.bitbucketRepositoryIsArchived(owner, repo.Slug),
-			GitBranch:    repo.Mainbranch.Name,
-			CreatedAt:    bitbucketTime(repo.CreatedOnTime),
-			UpdatedAt:    bitbucketTime(repo.UpdatedOnTime),
-			Publisher:    publisher,
-		}
+	repositories <- common.Repository{
+		Name:         repo.Full_name,
+		Title:        repo.Name,
+		Description:  repo.Description,
+		FileRawURL:   fmt.Sprintf("https://bitbucket.org/%s/%s/raw/%s/%s", owner, slug, repo.Mainbranch.Name, fileName),
+		URL:          url,
+		CanonicalURL: *canonicalURL,
+		IsFork:       bitbucketRepositoryIsFork(repo),
+		IsArchived:   scanner.bitbucketRepositoryIsArchived(owner, repo.Slug),
+		GitBranch:    repo.Mainbranch.Name,
+		CreatedAt:    bitbucketTime(repo.CreatedOnTime),
+		UpdatedAt:    bitbucketTime(repo.UpdatedOnTime),
+		Publisher:    publisher,
 	}
 
 	return nil
@@ -260,4 +242,30 @@ func bitbucketArchivedFromPayload(payload map[string]any) bool {
 	}
 
 	return false
+}
+
+// bitbucketPubliccodeFileName returns the first name in [common.PubliccodeFileNames]
+// that exists at ref, or the error of the last lookup if none does.
+func (scanner BitBucketScanner) bitbucketPubliccodeFileName(owner, slug, ref string) (string, error) {
+	var lastErr error
+
+	for _, name := range common.PubliccodeFileNames {
+		res, err := scanner.client.Repositories.Repository.GetFileContent(&bitbucket.RepositoryFilesOptions{
+			Owner:    owner,
+			RepoSlug: slug,
+			Ref:      ref,
+			Path:     name,
+		})
+		if err == nil && res != nil {
+			return name, nil
+		}
+
+		lastErr = err
+	}
+
+	if lastErr == nil {
+		lastErr = ErrPubliccodeNotFound
+	}
+
+	return "", lastErr
 }

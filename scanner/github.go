@@ -230,7 +230,8 @@ Retry:
 		return fmt.Errorf("%w: private repo %s", ErrRepositorySkipped, repo.GetFullName())
 	}
 
-	file, _, resp, err := scanner.client.Repositories.GetContents(scanner.ctx, orgName, repoName, "publiccode.yml", nil)
+	// List the root once instead of requesting each accepted file name.
+	_, rootEntries, resp, err := scanner.client.Repositories.GetContents(scanner.ctx, orgName, repoName, "", nil)
 	if errors.As(err, &rateLimitError) {
 		applog.Event("github_scanner", "wait_for_rate_limit").WithFields(map[string]any{
 			applog.FieldRepository: url.String(),
@@ -250,15 +251,16 @@ Retry:
 	var fileRawURL string
 
 	if err != nil {
+		// An empty repository has no root contents.
 		if resp == nil || resp.StatusCode != http.StatusNotFound {
-			return fmt.Errorf("[%s]: failed to get publiccode.yml: %w", *repo.FullName, err)
+			return fmt.Errorf("[%s]: failed to list repository root: %w", *repo.FullName, err)
 		}
-	} else {
+	} else if file := githubPubliccodeEntry(rootEntries); file != nil {
 		if file.DownloadURL == nil {
 			applog.Event("github_scanner", "fetch_publiccode").WithFields(map[string]any{
 				applog.FieldRepository: *repo.FullName,
 				applog.FieldReason:     "not_regular_file",
-			}).Warn("publiccode.yml could not be downloaded")
+			}).Warnf("%s could not be downloaded", file.GetName())
 		} else {
 			fileRawURL = *file.DownloadURL
 		}
@@ -406,4 +408,18 @@ func isDotGitHubRepoName(repoName string) bool {
 
 func githubRepositoryIsFork(repo *github.Repository) bool {
 	return repo != nil && repo.GetFork()
+}
+
+// githubPubliccodeEntry returns the publiccode file among the root entries of a
+// repository, preferring the names in [common.PubliccodeFileNames] in order.
+func githubPubliccodeEntry(entries []*github.RepositoryContent) *github.RepositoryContent {
+	for _, name := range common.PubliccodeFileNames {
+		for _, entry := range entries {
+			if entry.GetName() == name {
+				return entry
+			}
+		}
+	}
+
+	return nil
 }
