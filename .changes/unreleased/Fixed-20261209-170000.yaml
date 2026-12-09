@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'De API-client bewaart een vernieuwd token. `PostRepository` en `GetGitOrganisations` hadden een value receiver, waardoor het nieuwe token in een kopie belandde: na het eerste uur stuurde elke POST eerst het verlopen token (401 en een `INTROSPECT_TOKEN_ERROR` in Keycloak), haalde een nieuw token op en deed het request opnieuw. Een `RateLimitError` noemt niet meer altijd de "commit API".'
+time: 2026-12-09T17:00:00+01:00

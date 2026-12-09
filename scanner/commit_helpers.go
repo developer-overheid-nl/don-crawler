@@ -25,10 +25,10 @@ type RateLimitError struct {
 
 func (e RateLimitError) Error() string {
 	if e.Reset.IsZero() {
-		return fmt.Sprintf("%s commit API rate limited", e.Provider)
+		return fmt.Sprintf("%s API rate limited", e.Provider)
 	}
 
-	return fmt.Sprintf("%s commit API rate limited until %s", e.Provider, e.Reset.Format(time.RFC3339))
+	return fmt.Sprintf("%s API rate limited until %s", e.Provider, e.Reset.Format(time.RFC3339))
 }
 
 func (e RateLimitError) Is(target error) bool {
