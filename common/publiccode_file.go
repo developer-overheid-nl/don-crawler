@@ -10,23 +10,30 @@ import (
 // is the usual YAML extension and is accepted as well.
 var PubliccodeFileNames = []string{"publiccode.yml", "publiccode.yaml"}
 
-// AlternativePubliccodeURL returns rawURL with a trailing publiccode.yml replaced by
-// publiccode.yaml. It reports false if rawURL does not end in publiccode.yml.
+// AlternativePubliccodeURL returns rawURL with publiccode.yml replaced by
+// publiccode.yaml. The file name is either the last path segment, or the segment
+// before /raw as in the GitLab repository files API
+// (.../repository/files/publiccode.yml/raw). It reports false otherwise.
 func AlternativePubliccodeURL(rawURL string) (string, bool) {
 	u, err := url.Parse(rawURL)
 	if err != nil {
 		return "", false
 	}
 
-	const ymlSuffix = "/publiccode.yml"
-	if !strings.HasSuffix(u.Path, ymlSuffix) {
-		return "", false
+	for _, suffix := range []string{"/publiccode.yml", "/publiccode.yml/raw"} {
+		if !strings.HasSuffix(u.Path, suffix) {
+			continue
+		}
+
+		replacement := strings.Replace(suffix, "publiccode.yml", "publiccode.yaml", 1)
+		u.Path = strings.TrimSuffix(u.Path, suffix) + replacement
+
+		if u.RawPath != "" {
+			u.RawPath = strings.TrimSuffix(u.RawPath, suffix) + replacement
+		}
+
+		return u.String(), true
 	}
 
-	u.Path = strings.TrimSuffix(u.Path, ymlSuffix) + "/publiccode.yaml"
-	if u.RawPath != "" {
-		u.RawPath = strings.TrimSuffix(u.RawPath, ymlSuffix) + "/publiccode.yaml"
-	}
-
-	return u.String(), true
+	return "", false
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
@@ -19,6 +20,7 @@ func TestEnsurePubliccodeFileFindsPubliccodeYamlFallback(t *testing.T) {
 		{"yaml only", []string{"/raw/main/publiccode.yaml"}, "/raw/main/publiccode.yaml"},
 		{"both prefers yml", []string{"/raw/main/publiccode.yml", "/raw/main/publiccode.yaml"}, "/raw/main/publiccode.yml"},
 		{"neither", nil, ""},
+		{"gitlab files api yaml only", []string{"/api/v4/projects/42/repository/files/publiccode.yaml/raw"}, "/api/v4/projects/42/repository/files/publiccode.yaml/raw?ref=main"},
 	}
 
 	for _, tt := range tests {
@@ -33,7 +35,11 @@ func TestEnsurePubliccodeFileFindsPubliccodeYamlFallback(t *testing.T) {
 			}))
 			defer server.Close()
 
-			repository := common.Repository{Name: "org/repo", FileRawURL: server.URL + "/raw/main/publiccode.yml"}
+			start := "/raw/main/publiccode.yml"
+			if strings.HasPrefix(tt.want, "/api/") {
+				start = "/api/v4/projects/42/repository/files/publiccode.yml/raw?ref=main"
+			}
+			repository := common.Repository{Name: "org/repo", FileRawURL: server.URL + start}
 			(&Crawler{}).ensurePubliccodeFile(context.Background(), &repository)
 
 			want := ""

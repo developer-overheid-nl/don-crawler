@@ -485,6 +485,10 @@ func publiccodeGetStatusWithRetry(ctx context.Context, resourceURL string, heade
 			applog.FieldStatusCode: statusCode,
 			"wait_ms":              wait.Milliseconds(),
 			"attempt":              attempts + 1,
+			"rate_limit_name":      responseHeaders.Get("RateLimit-Name"),
+			"rate_limit_limit":     responseHeaders.Get("RateLimit-Limit"),
+			"rate_limit_reset":     responseHeaders.Get("RateLimit-Reset"),
+			"retry_after":          responseHeaders.Get("Retry-After"),
 		}).Info("publiccode.yml request rate limited; waiting before retry")
 
 		select {
