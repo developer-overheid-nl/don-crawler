@@ -15,7 +15,7 @@ FROM debian:trixie-slim
 
 RUN apt-get update && \
     apt-get upgrade -y && \
-    apt-get install -y --no-install-recommends ca-certificates git && \
+    apt-get install -y --no-install-recommends ca-certificates git tini && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -27,4 +27,7 @@ ENV GIN_MODE=release
 
 EXPOSE 1337
 
+# tini as PID 1 reaps the child processes that git leaves behind (such as
+# git-remote-https); without it they stay behind as zombies.
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["./main", "crawl"]

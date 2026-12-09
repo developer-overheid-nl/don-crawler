@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strconv"
 	"testing"
 	"time"
 
@@ -134,5 +137,64 @@ func TestGitlabCallWithRateLimitRetryRespectsContextCancellation(t *testing.T) {
 	// Should only attempt once before context is cancelled during wait
 	if attempts != 1 {
 		t.Fatalf("gitlabCallWithRateLimitRetry attempts = %d, want 1", attempts)
+	}
+}
+
+func TestGitlabCallWithRateLimitRetryGivesUpOnLongWait(t *testing.T) {
+	attempts := 0
+	reset := time.Now().Add(maxGitLabRateLimitWait + time.Hour)
+
+	start := time.Now()
+
+	_, _, err := gitlabCallWithRateLimitRetry(context.Background(), "test-call", func() (int, *gitlab.Response, error) {
+		attempts++
+
+		return 0, &gitlab.Response{
+			Response: &http.Response{
+				StatusCode: http.StatusTooManyRequests,
+				Header:     http.Header{"Ratelimit-Reset": []string{strconv.FormatInt(reset.Unix(), 10)}},
+			},
+		}, errors.New("rate limited")
+	})
+
+	var rateLimitErr RateLimitError
+	if !errors.As(err, &rateLimitErr) {
+		t.Fatalf("error = %v, want RateLimitError", err)
+	}
+
+	if attempts != 1 {
+		t.Fatalf("attempts = %d, want 1: a wait longer than %s is not worth it", attempts, maxGitLabRateLimitWait)
+	}
+
+	if time.Since(start) > time.Second {
+		t.Fatalf("took %s, want an immediate return", time.Since(start))
+	}
+}
+
+func TestNewGitlabClientDoesNotRetryOn429(t *testing.T) {
+	requests := 0
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		requests++
+
+		w.Header().Set("Ratelimit-Reset", strconv.FormatInt(time.Now().Add(time.Second).Unix(), 10))
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	defer server.Close()
+
+	baseURL, err := url.Parse(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	client, err := newGitlabClient(*baseURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, _, _ = client.Groups.GetGroup("top", &gitlab.GetGroupOptions{})
+
+	if requests != 1 {
+		t.Fatalf("requests = %d, want 1: rate limits are handled (and logged) by gitlabCallWithRateLimitRetry", requests)
 	}
 }
