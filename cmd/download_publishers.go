@@ -72,7 +72,7 @@ var downloadPublishersCmd = &cobra.Command{
 				if publisher.ID == i.IPA {
 					u, _ := url.Parse(i.URL)
 					// If this Id is already known, replace the org URL
-					publishers[idx].Organization = (ymlurl.URL)(*u)
+					publishers[idx].Organization = ymlurl.URL(*u)
 					publishers[idx].OrganisationURL = i.URL
 
 					continue REPOLIST
@@ -84,7 +84,7 @@ var downloadPublishersCmd = &cobra.Command{
 			publishers = append(publishers, common.Publisher{
 				Name:            i.IPA,
 				ID:              i.IPA,
-				Organization:    (ymlurl.URL)(*u),
+				Organization:    ymlurl.URL(*u),
 				OrganisationURL: i.URL,
 			})
 		}

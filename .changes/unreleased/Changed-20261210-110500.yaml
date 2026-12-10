@@ -1,0 +1,3 @@
+kind: Changed
+body: 'Go 1.27.5: `go.mod` en het build-image in de Dockerfile (`golang:1.27.5-trixie`). Code alleen opnieuw geformatteerd voor gofumpt (golangci-lint v2.16.0).'
+time: 2026-12-10T11:05:00+01:00
