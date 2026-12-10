@@ -218,7 +218,7 @@ func (c *Crawler) ScanPublisher(publisher common.Publisher) {
 
 	var err error
 
-	orgURL := (url.URL)(publisher.Organization)
+	orgURL := url.URL(publisher.Organization)
 
 	switch {
 	case vcsurl.IsGitHub(&orgURL):
@@ -254,7 +254,7 @@ func (c *Crawler) ScanPublisher(publisher common.Publisher) {
 	}
 
 	for _, u := range publisher.Repositories {
-		repoURL := (url.URL)(u)
+		repoURL := url.URL(u)
 
 		switch {
 		case vcsurl.IsGitHub(&repoURL):

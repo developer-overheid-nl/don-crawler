@@ -18,7 +18,7 @@ func (u *URL) UnmarshalYAML(unmarshal func(interface{}) error) error {
 		return err
 	}
 
-	*u = (URL)(*urlp)
+	*u = URL(*urlp)
 
 	return nil
 }

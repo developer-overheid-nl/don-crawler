@@ -261,7 +261,7 @@ func (clt *APIClient) GetGitOrganisations() ([]common.Publisher, error) {
 			publishers = append(publishers, common.Publisher{
 				ID:              id,
 				Name:            name,
-				Organization:    (internalUrl.URL)(orgURL),
+				Organization:    internalUrl.URL(orgURL),
 				Repositories:    nil,
 				OrganisationURL: orgForPost,
 			})

@@ -320,7 +320,11 @@ func addForgejoRepository(
 		originalURL = canonicalURL
 	}
 
-	rawURL, err := url.JoinPath(repo.HTMLURL, "raw", "branch", repo.DefaultBranch, "publiccode.yml")
+	// DefaultBranch komt uit de Forgejo-API en mag een "/" bevatten die in de
+	// raw-route een padscheiding moet blijven; escapen breekt zulke branches.
+	rawURL, err := url.JoinPath( //nolint:gosec // G125, zie hierboven
+		repo.HTMLURL, "raw", "branch", repo.DefaultBranch, "publiccode.yml",
+	)
 	if err != nil {
 		return err
 	}
