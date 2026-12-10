@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'GitLab-groepen worden met één lijst opgehaald (`include_subgroups`, 100 per pagina). Voorheen liep de crawler daarnaast alle subgroepen af, waardoor een project voor elke bovenliggende groep opnieuw in de rij kwam (626 GitLab-repo''s werden ruim 2.000 keer verwerkt) en een run ongeveer 510 API-calls naar gitlab.com deed in plaats van ongeveer 25. De GitLab-client wacht bij een 429 niet meer zelf en zonder log tot de reset: dat doet `gitlabCallWithRateLimitRetry`, met log. Duurt een rate limit langer dan 10 minuten, dan slaat de crawler die publisher (of de laatste commit via de API) deze run over in plaats van uren stil te staan. tini ruimt als PID 1 de achtergebleven git-processen op.'
+time: 2026-12-09T16:00:00+01:00

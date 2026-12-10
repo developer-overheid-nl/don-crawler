@@ -188,7 +188,7 @@ func (clt *APIClient) Post(url string, body []byte) (*http.Response, error) {
 }
 
 // GetGitOrganisations returns git organisations and their code hosting URLs.
-func (clt APIClient) GetGitOrganisations() ([]common.Publisher, error) {
+func (clt *APIClient) GetGitOrganisations() ([]common.Publisher, error) {
 	page := 1
 	perPage := 100
 	publishers := make([]common.Publisher, 0, 25)
@@ -307,7 +307,7 @@ func repositoryType(isFork *bool, isMirror bool) string {
 
 // PostRepository creates a new repository entry. isFork is still sent next to
 // type, so a register that does not know type yet keeps recognising forks.
-func (clt APIClient) PostRepository(
+func (clt *APIClient) PostRepository(
 	repoURL string,
 	name *string,
 	description *string,

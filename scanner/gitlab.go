@@ -20,6 +20,8 @@ type GitLabScanner struct{}
 const (
 	defaultGitLabAPIConcurrency = 4
 	maxGitLabRateLimitRetries   = 5
+	maxGitLabRateLimitWait      = 10 * time.Minute
+	gitlabPerPage               = 100
 )
 
 var gitLabRateLimitFallbackWait = 15 * time.Second
@@ -95,6 +97,19 @@ func gitlabCallWithRateLimitRetry[T any](
 		}
 
 		wait := gitlabRateLimitWait(reset)
+		if wait > maxGitLabRateLimitWait {
+			applog.Event("gitlab_scanner", "wait_for_rate_limit").WithFields(map[string]any{
+				"api_operation":       operation,
+				applog.FieldWaitMS:    wait.Milliseconds(),
+				applog.FieldResetTime: reset,
+			}).Warn("GitLab API rate limited for too long; skipping until the next run")
+
+			return result, resp, RateLimitError{
+				Provider: "GitLab",
+				Reset:    reset,
+			}
+		}
+
 		applog.Event("gitlab_scanner", "wait_for_rate_limit").WithFields(map[string]any{
 			"api_operation":    operation,
 			applog.FieldWaitMS: wait.Milliseconds(),
@@ -145,7 +160,7 @@ func (scanner GitLabScanner) ScanGroupOfRepos(
 		}
 	} else {
 		opts := &gitlab.ListProjectsOptions{
-			ListOptions: gitlab.ListOptions{Page: 1},
+			ListOptions: gitlab.ListOptions{Page: 1, PerPage: gitlabPerPage},
 		}
 
 		for {
@@ -282,13 +297,16 @@ func gitlabUpdatedAt(project gitlab.Project) time.Time {
 }
 
 func newGitlabClient(u url.URL) (*gitlab.Client, error) {
+	// Without retries in the library: it waits for a 429 until RateLimit-Reset
+	// without logging, up to five times per call, which could stall the crawl
+	// for hours. gitlabCallWithRateLimitRetry handles rate limits and logs them.
 	if u.Scheme == "" || u.Host == "" {
-		return gitlab.NewAuthSourceClient(gitlab.Unauthenticated{})
+		return gitlab.NewAuthSourceClient(gitlab.Unauthenticated{}, gitlab.WithoutRetries())
 	}
 
 	base := fmt.Sprintf("%s://%s/api/v4", u.Scheme, u.Host)
 
-	return gitlab.NewAuthSourceClient(gitlab.Unauthenticated{}, gitlab.WithBaseURL(base))
+	return gitlab.NewAuthSourceClient(gitlab.Unauthenticated{}, gitlab.WithBaseURL(base), gitlab.WithoutRetries())
 }
 
 func gitlabRateLimitReset(resp *gitlab.Response, err error) (time.Time, bool) {
@@ -345,9 +363,13 @@ func generateGitlabRawURL(webURL string, projectID int64, defaultBranch string) 
 func addGroupProjects(
 	group gitlab.Group, publisher common.Publisher, repositories chan common.Repository, client *gitlab.Client,
 ) error {
+	// include_subgroups already returns the projects of all subgroups, at any
+	// depth, so there is no need to walk the subgroups as well. Doing so sent
+	// a project once for every group above it and cost an API call per
+	// subgroup.
 	includeSubgroups := true
 	opts := &gitlab.ListGroupProjectsOptions{
-		ListOptions:      gitlab.ListOptions{Page: 1},
+		ListOptions:      gitlab.ListOptions{Page: 1, PerPage: gitlabPerPage},
 		IncludeSubGroups: &includeSubgroups,
 	}
 
@@ -375,36 +397,6 @@ func addGroupProjects(
 		}
 
 		opts.Page = res.NextPage
-	}
-
-	dgOpts := &gitlab.ListDescendantGroupsOptions{
-		ListOptions: gitlab.ListOptions{Page: 1},
-	}
-
-	for {
-		groups, res, err := gitlabCallWithRateLimitRetry(
-			context.Background(),
-			"ListDescendantGroups",
-			func() ([]*gitlab.Group, *gitlab.Response, error) {
-				return client.Groups.ListDescendantGroups(group.ID, dgOpts)
-			},
-		)
-		if err != nil {
-			return err
-		}
-
-		for _, g := range groups {
-			err = addGroupProjects(*g, publisher, repositories, client)
-			if err != nil {
-				return err
-			}
-		}
-
-		if res.NextPage == 0 {
-			break
-		}
-
-		dgOpts.Page = res.NextPage
 	}
 
 	return nil
