@@ -1,3 +1,0 @@
-kind: Added
-body: 'De crawler herkent naast `publiccode.yml` ook `publiccode.yaml` in de root van een repository (developer-overheid-nl/don-oss-register#180). `publiccode.yml` gaat voor als beide bestaan. GitHub haalt daarvoor de inhoud van de root in één aanroep op, Bitbucket probeert beide namen, en voor GitLab en Forgejo probeert de crawler de `.yaml`-URL als de `.yml`-URL een 404 geeft.'
-time: 2026-12-03T14:00:00+01:00
