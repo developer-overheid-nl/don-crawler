@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"path"
 	"strings"
 	"sync"
 	"time"
@@ -317,16 +316,28 @@ func gitlabRateLimitReset(resp *gitlab.Response, err error) (time.Time, bool) {
 	return time.Time{}, false
 }
 
-// generateGitlabRawURL returns the file Gitlab specific file raw url.
-func generateGitlabRawURL(baseURL, defaultBranch string) (string, error) {
-	u, err := url.Parse(baseURL)
+// generateGitlabRawURL returns the URL of publiccode.yml through the repository
+// files API of the GitLab instance of webURL. Unauthenticated, that API has its
+// own rate limit (throttle_unauthenticated_api), separate from the web limit of
+// the /raw/ URL of the project.
+func generateGitlabRawURL(webURL string, projectID int64, defaultBranch string) (string, error) {
+	u, err := url.Parse(webURL)
 	if err != nil {
 		return "", err
 	}
 
-	u.Path = path.Join(u.Path, "raw", defaultBranch, "publiccode.yml")
+	if u.Scheme == "" || u.Host == "" {
+		return "", fmt.Errorf("invalid GitLab project URL %q", webURL)
+	}
 
-	return u.String(), err
+	apiURL := url.URL{
+		Scheme:   u.Scheme,
+		Host:     u.Host,
+		Path:     fmt.Sprintf("/api/v4/projects/%d/repository/files/publiccode.yml/raw", projectID),
+		RawQuery: url.Values{"ref": []string{defaultBranch}}.Encode(),
+	}
+
+	return apiURL.String(), nil
 }
 
 // addGroupProjects sends all the projects in a GitLab group, including all subgroups, to
@@ -404,7 +415,7 @@ func addProject(
 	originalURL *url.URL, project gitlab.Project, publisher common.Publisher, repositories chan common.Repository,
 ) error {
 	// Join file raw URL string.
-	rawURL, err := generateGitlabRawURL(project.WebURL, project.DefaultBranch)
+	rawURL, err := generateGitlabRawURL(project.WebURL, project.ID, project.DefaultBranch)
 	if err != nil {
 		return err
 	}

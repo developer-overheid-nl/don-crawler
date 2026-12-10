@@ -303,10 +303,8 @@ func (c *Crawler) ProcessRepositories(repos chan common.Repository) {
 
 // ProcessRepo looks for a publiccode.yml file in a repository, and if found it records the link.
 func (c *Crawler) ProcessRepo(repository common.Repository) {
-	c.ensurePubliccodeFile(context.Background(), &repository)
-	hasPubliccode := repository.FileRawURL != ""
-
 	if c.DryRun {
+		c.ensurePubliccodeFile(context.Background(), &repository)
 		applog.Event("crawler", "process_repository").WithFields(map[string]any{
 			applog.FieldRepository: repository.Name,
 			"dry_run":              true,
@@ -329,6 +327,9 @@ func (c *Crawler) ProcessRepo(repository common.Repository) {
 			}
 		}()
 	}
+
+	c.resolvePubliccodeFile(context.Background(), &repository)
+	hasPubliccode := repository.FileRawURL != ""
 
 	if !hasPubliccode {
 		if repository.Description == "" && cloneErr == nil {
@@ -485,6 +486,10 @@ func publiccodeGetStatusWithRetry(ctx context.Context, resourceURL string, heade
 			applog.FieldStatusCode: statusCode,
 			"wait_ms":              wait.Milliseconds(),
 			"attempt":              attempts + 1,
+			"rate_limit_name":      responseHeaders.Get("RateLimit-Name"),
+			"rate_limit_limit":     responseHeaders.Get("RateLimit-Limit"),
+			"rate_limit_reset":     responseHeaders.Get("RateLimit-Reset"),
+			"retry_after":          responseHeaders.Get("Retry-After"),
 		}).Info("publiccode.yml request rate limited; waiting before retry")
 
 		select {
@@ -493,6 +498,51 @@ func publiccodeGetStatusWithRetry(ctx context.Context, resourceURL string, heade
 		case <-time.After(wait):
 			// Continue to next retry.
 		}
+	}
+}
+
+// resolvePubliccodeFile decides whether repository has a publiccode file. It looks
+// in the local clone, which needs no HTTP request to the code host and so is not
+// affected by its rate limits. If there is no usable clone, it falls back to the
+// HTTP check of ensurePubliccodeFile.
+func (c *Crawler) resolvePubliccodeFile(ctx context.Context, repository *common.Repository) {
+	if repository.FileRawURL == "" {
+		applog.Event("crawler", "check_publiccode").
+			WithField(applog.FieldRepository, repository.Name).
+			Debugf("[%s] publiccode.yml not found", repository.Name)
+
+		return
+	}
+
+	name, err := git.FindPubliccodeFile(*repository)
+
+	switch {
+	case errors.Is(err, git.ErrPubliccodeNotFound):
+		applog.Event("crawler", "check_publiccode").WithFields(map[string]any{
+			applog.FieldRepository: repository.Name,
+			"publiccode_source":    "clone",
+		}).Debugf("[%s] publiccode.yml not in clone", repository.Name)
+
+		repository.FileRawURL = ""
+	case err != nil:
+		applog.Event("crawler", "check_publiccode").WithFields(map[string]any{
+			applog.FieldRepository: repository.Name,
+			applog.FieldError:      err,
+		}).Debugf("[%s] no usable clone for the publiccode lookup, checking over HTTP: %v", repository.Name, err)
+
+		c.ensurePubliccodeFile(ctx, repository)
+	default:
+		if name == "publiccode.yaml" {
+			if yamlURL, ok := common.AlternativePubliccodeURL(repository.FileRawURL); ok {
+				repository.FileRawURL = yamlURL
+			}
+		}
+
+		applog.Event("crawler", "check_publiccode").WithFields(map[string]any{
+			applog.FieldRepository: repository.Name,
+			"publiccode_url":       repository.FileRawURL,
+			"publiccode_source":    "clone",
+		}).Debugf("[%s] %s found in clone", repository.Name, name)
 	}
 }
 
