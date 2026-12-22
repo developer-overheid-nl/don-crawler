@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
-	"github.com/spf13/viper"
+	"github.com/developer-overheid-nl/don-crawler/internal/config"
 )
 
 // CloneRepository clones the repository into DATADIR/repos/<hostname>/<vendor>/<repo>/gitClone.
@@ -23,7 +23,7 @@ func CloneRepository(hostname, name, gitURL, branch string) error {
 
 	vendor, repo := common.SplitFullName(name)
 
-	path := filepath.Join(viper.GetString("DATADIR"), "repos", hostname, vendor, repo, "gitClone")
+	path := filepath.Join(config.Get().DataDir, "repos", hostname, vendor, repo, "gitClone")
 	if err := os.RemoveAll(path); err != nil {
 		return fmt.Errorf("cannot remove existing git repository: %w", err)
 	}
@@ -56,7 +56,7 @@ func RemoveRepository(hostname, name string) error {
 	}
 
 	vendor, repo := common.SplitFullName(name)
-	path := filepath.Join(viper.GetString("DATADIR"), "repos", hostname, vendor, repo, "gitClone")
+	path := filepath.Join(config.Get().DataDir, "repos", hostname, vendor, repo, "gitClone")
 
 	if err := os.RemoveAll(path); err != nil {
 		return fmt.Errorf("cannot remove git repository: %w", err)
@@ -66,7 +66,7 @@ func RemoveRepository(hostname, name string) error {
 }
 
 func cloneDepth() int {
-	days := viper.GetInt("ACTIVITY_DAYS")
+	days := config.Get().ActivityDays
 	if days < 1 {
 		return 1
 	}

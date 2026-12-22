@@ -19,9 +19,6 @@ bin/*
 # Env
 .env
 
-# Configurations
-config.toml
-
 # Downloaded files
 cache
 data

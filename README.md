@@ -35,8 +35,9 @@ https://developer.overheid.nl/kennisbank/open-source/standaarden/publiccode-yml
 
 ## Configuratie
 
-Configuratie gaat via environment variables. Een lokaal `.env` bestand wordt
-automatisch geladen als het aanwezig is.
+Configuratie gaat alleen via environment variables; een `config.*`-bestand wordt
+niet (meer) gelezen. Een lokaal `.env` bestand wordt automatisch geladen als het
+aanwezig is; variabelen die al gezet zijn, gaan voor.
 
 De crawler gebruikt op dit moment de volgende variabelen:
 
@@ -60,6 +61,10 @@ De crawler gebruikt op dit moment de volgende variabelen:
 
 Opmerkingen:
 
+- Een lege variabele telt als niet gezet: dan geldt de default.
+- Een ongeldige waarde voor `ACTIVITY_DAYS` (geen geheel getal) of voor
+  `ENABLE_FILE_LOG` of `CLEANUP_GIT_CLONES` (geen `true`/`false`, `1`/`0`)
+  stopt de crawler direct bij het starten, met een foutmelding in de log.
 - `GIT_OAUTH_SECRET` mag een PEM private key zijn met echte newlines of met
   escaped `\n`.
 - Zonder Keycloak-variabelen kan de crawler geen bearer token ophalen voor

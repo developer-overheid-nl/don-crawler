@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
+	"github.com/developer-overheid-nl/don-crawler/internal/config/configtest"
 	"github.com/developer-overheid-nl/don-crawler/internal/loggingtest"
-	"github.com/spf13/viper"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,7 +18,7 @@ func TestCalculateRepoActivityReturnsSnapshotErrorWithoutContextlessLog(t *testi
 	recorder := captureRepoActivityLogs(t)
 
 	dataDir := t.TempDir()
-	viper.Set("DATADIR", dataDir)
+	configtest.SetDataDir(t, dataDir)
 	repositoryPath := filepath.Join(dataDir, "repos", "github.com", "owner", "repository", "gitClone")
 	require.NoError(t, os.MkdirAll(repositoryPath, 0o755))
 	repository := common.Repository{
@@ -35,7 +35,7 @@ func TestCalculateRepoActivityReturnsSnapshotErrorWithoutContextlessLog(t *testi
 func TestCalculateRepoActivityLogsPartialCalculationWarningWithRepositoryContext(t *testing.T) {
 	recorder := captureRepoActivityLogs(t)
 	dataDir := t.TempDir()
-	viper.Set("DATADIR", dataDir)
+	configtest.SetDataDir(t, dataDir)
 	repositoryPath := filepath.Join(dataDir, "repos", "github.com", "owner", "repository", "gitClone")
 	require.NoError(t, os.MkdirAll(repositoryPath, 0o755))
 	runGit(t, repositoryPath, "init", "--initial-branch=main")
@@ -63,7 +63,7 @@ func TestCalculateRepoActivityLogsPartialCalculationWarningWithRepositoryContext
 func TestCalculateRepoActivityReturnsRangesErrorWithoutContextlessLog(t *testing.T) {
 	recorder := captureRepoActivityLogs(t)
 	dataDir := t.TempDir()
-	viper.Set("DATADIR", dataDir)
+	configtest.SetDataDir(t, dataDir)
 	repositoryPath := filepath.Join(dataDir, "repos", "github.com", "owner", "repository", "gitClone")
 	require.NoError(t, os.MkdirAll(repositoryPath, 0o755))
 	runGit(t, repositoryPath, "init", "--initial-branch=main")
@@ -101,9 +101,6 @@ func captureRepoActivityLogs(t *testing.T) *loggingtest.Recorder {
 	t.Helper()
 
 	recorder := loggingtest.Capture(t, "debug")
-	t.Cleanup(func() {
-		viper.Reset()
-	})
 
 	return recorder
 }

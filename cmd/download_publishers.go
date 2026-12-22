@@ -10,7 +10,7 @@ import (
 	ymlurl "github.com/developer-overheid-nl/don-crawler/internal"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
 	"github.com/spf13/cobra"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 func init() {
@@ -41,7 +41,7 @@ var downloadPublishersCmd = &cobra.Command{
 					applog.FieldError: err,
 				}).Fatal("Publishers file could not be read")
 			}
-			//nolint:musttag // false positive
+
 			_ = yaml.Unmarshal(data, &publishers)
 		}
 

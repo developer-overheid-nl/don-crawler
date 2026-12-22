@@ -11,10 +11,10 @@ import (
 	"time"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
+	"github.com/developer-overheid-nl/don-crawler/internal/config"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
 	"github.com/developer-overheid-nl/don-crawler/models"
-	"github.com/spf13/viper"
-	yaml "gopkg.in/yaml.v2"
+	"go.yaml.in/yaml/v3"
 )
 
 // RangesData contains the data loaded from vitality-ranges.yml.
@@ -46,7 +46,7 @@ func CalculateRepoActivity(repository common.Repository, days int) (float64, map
 	}
 
 	vendor, repo := common.SplitFullName(repository.Name)
-	path := filepath.Join(viper.GetString("DATADIR"), "repos", repository.URL.Host, vendor, repo, "gitClone")
+	path := filepath.Join(config.Get().DataDir, "repos", repository.URL.Host, vendor, repo, "gitClone")
 
 	if _, err := os.Stat(path); err != nil {
 		return 0, nil, err
@@ -282,6 +282,10 @@ func loadRangesData() (RangesData, error) {
 		return nil, err
 	}
 
+	return parseRangesData(data)
+}
+
+func parseRangesData(data []byte) (RangesData, error) {
 	var parsed RangesData
 	if err := yaml.Unmarshal(data, &parsed); err != nil {
 		return nil, err
@@ -313,7 +317,7 @@ func LastCommitTime(repository common.Repository) (time.Time, error) {
 	}
 
 	vendor, repo := common.SplitFullName(repository.Name)
-	path := filepath.Join(viper.GetString("DATADIR"), "repos", repository.URL.Host, vendor, repo, "gitClone")
+	path := filepath.Join(config.Get().DataDir, "repos", repository.URL.Host, vendor, repo, "gitClone")
 
 	if _, err := os.Stat(path); err != nil {
 		return time.Time{}, err

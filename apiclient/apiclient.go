@@ -16,9 +16,9 @@ import (
 
 	"github.com/developer-overheid-nl/don-crawler/common"
 	internalUrl "github.com/developer-overheid-nl/don-crawler/internal"
+	"github.com/developer-overheid-nl/don-crawler/internal/config"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
 	"github.com/hashicorp/go-retryablehttp"
-	"github.com/spf13/viper"
 )
 
 type APIClient struct {
@@ -68,6 +68,7 @@ type repositoryRequest struct {
 }
 
 func NewClient() APIClient {
+	cfg := config.Get()
 	rc := newRetryableClient()
 	retryableClient := rc.StandardClient()
 	token := ""
@@ -89,10 +90,10 @@ func NewClient() APIClient {
 	}
 
 	return APIClient{
-		baseURL:         viper.GetString("API_BASEURL"),
+		baseURL:         cfg.APIBaseURL,
 		retryableClient: retryableClient,
 		token:           token,
-		xAPIKey:         viper.GetString("API_X_API_KEY"),
+		xAPIKey:         cfg.APIXAPIKey,
 		tokenFetcher:    tokenFetcher,
 	}
 }
