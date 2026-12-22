@@ -8,7 +8,7 @@ import (
 	"log/slog"
 	"testing"
 
-	commonlogging "github.com/developer-overheid-nl/don-register-common/logging"
+	commonlogging "github.com/developer-overheid-nl/don-register-common/v2/logging"
 )
 
 // Recorder captures application logs as decoded JSON events for tests.

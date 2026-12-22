@@ -6,7 +6,7 @@ import (
 	"errors"
 	"sync/atomic"
 
-	"github.com/developer-overheid-nl/don-register-common/env"
+	"github.com/developer-overheid-nl/don-register-common/v2/env"
 )
 
 // Standaardwaarden voor variabelen die niet gezet of leeg zijn.

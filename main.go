@@ -10,8 +10,8 @@ import (
 	"github.com/developer-overheid-nl/don-crawler/cmd"
 	"github.com/developer-overheid-nl/don-crawler/internal/config"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
-	"github.com/developer-overheid-nl/don-register-common/env"
-	commonlogging "github.com/developer-overheid-nl/don-register-common/logging"
+	"github.com/developer-overheid-nl/don-register-common/v2/env"
+	commonlogging "github.com/developer-overheid-nl/don-register-common/v2/logging"
 )
 
 const applicationName = "don-crawler"
