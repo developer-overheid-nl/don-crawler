@@ -107,6 +107,11 @@ func TestCLIContract(t *testing.T) {
 		{"version", []string{"version"}, 0},
 		{"version_extra_args", []string{"version", "extra"}, 0},
 		{"unknown_command", []string{"bogus"}, 1},
+		{"unknown_command_suggestion", []string{"crawl-sofware"}, 1},
+		{"unknown_command_prefix_suggestion", []string{"down"}, 1},
+		{"help_unknown_topic", []string{"help", "bogus"}, 0},
+		{"help_help", []string{"help", "help"}, 0},
+		{"help_version_flag", []string{"help", "version", "--help"}, 0},
 		{"unknown_root_flag", []string{"--bogus"}, 1},
 		{"unknown_root_shorthand", []string{"-n"}, 1},
 		{"unknown_crawl_flag", []string{"crawl", "--bogus"}, 1},
@@ -141,6 +146,8 @@ func TestCLIContractCommandsRequireGitHubApp(t *testing.T) {
 		{"crawl", "-n=false", "publishers.yml"},
 		{"crawl-software", "--dry-run", "id", "publisher"},
 		{"crawl-software", "id", "publisher", "-n"},
+		{"crawl-software", "--", "-n", "publisher"},
+		{"crawl-software", "-n=true", "id", "publisher"},
 	} {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			stdout, stderr, exitCode := runCLI(t, args...)

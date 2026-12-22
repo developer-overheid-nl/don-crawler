@@ -1,0 +1,6 @@
+Error: unknown command "crawl-sofware" for "publiccode-crawler"
+
+Did you mean this?
+	crawl-software
+
+Run 'publiccode-crawler --help' for usage.
