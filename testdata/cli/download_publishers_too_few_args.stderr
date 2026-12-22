@@ -1,0 +1,7 @@
+Error: accepts 2 arg(s), received 1
+Usage:
+  publiccode-crawler download-publishers REPOLIST_URL DEST_FILE [flags]
+
+Flags:
+  -h, --help   help for download-publishers
+

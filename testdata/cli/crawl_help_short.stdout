@@ -1,0 +1,22 @@
+Crawl publiccode.yml files in publishers' repos.
+
+When run with no arguments, the publishers are fetched from the API,
+otherwise the passed YAML files are used.
+
+Usage:
+  publiccode-crawler crawl [publishers.yml] [directory/*.yml ...] [flags]
+
+Examples:
+
+# Crawl publishers fetched from the API
+crawl
+
+# Crawl using a specific publishers.yml file
+crawl publishers.yml
+
+# Crawl all YAML files in a specific directory
+crawl directory/*.yml
+
+Flags:
+  -n, --dry-run   perform a dry run with no changes made
+  -h, --help      help for crawl

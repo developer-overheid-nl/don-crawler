@@ -1,0 +1,7 @@
+Download the list of repos and orgs from the onboarding portal and convert it into a publishers.yml.
+
+Usage:
+  publiccode-crawler download-publishers REPOLIST_URL DEST_FILE [flags]
+
+Flags:
+  -h, --help   help for download-publishers

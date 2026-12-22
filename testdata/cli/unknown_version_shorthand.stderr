@@ -1,0 +1,7 @@
+Error: unknown shorthand flag: 'n' in -n
+Usage:
+  publiccode-crawler version [flags]
+
+Flags:
+  -h, --help   help for version
+

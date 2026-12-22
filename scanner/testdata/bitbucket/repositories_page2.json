@@ -1,0 +1,135 @@
+{
+  "values": [
+    {
+      "type": "repository",
+      "full_name": "atlassian/atlassian-refapp",
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp"
+        },
+        "html": {
+          "href": "https://bitbucket.org/atlassian/atlassian-refapp"
+        },
+        "avatar": {
+          "href": "https://bytebucket.org/ravatar/%7Ba6b287c1-da26-4e03-8fa5-bdbfbdb33af0%7D?ts=default"
+        },
+        "pullrequests": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp/pullrequests"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp/commits"
+        },
+        "forks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp/forks"
+        },
+        "watchers": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp/watchers"
+        },
+        "branches": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp/refs/branches"
+        },
+        "tags": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp/refs/tags"
+        },
+        "downloads": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp/downloads"
+        },
+        "source": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp/src"
+        },
+        "clone": [
+          {
+            "name": "https",
+            "href": "https://bitbucket.org/atlassian/atlassian-refapp.git"
+          },
+          {
+            "name": "ssh",
+            "href": "git@ssh.bitbucket.org:atlassian/atlassian-refapp.git"
+          }
+        ],
+        "hooks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-refapp/hooks"
+        }
+      },
+      "name": "atlassian-refapp",
+      "slug": "atlassian-refapp",
+      "description": "",
+      "scm": "git",
+      "website": null,
+      "owner": {
+        "display_name": "Atlassian",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/workspaces/%7B02b941e3-cfaa-40f9-9a58-cec53e20bdc3%7D"
+          },
+          "avatar": {
+            "href": "https://bitbucket.org/account/atlassian/avatar/"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7B02b941e3-cfaa-40f9-9a58-cec53e20bdc3%7D/"
+          }
+        },
+        "type": "team",
+        "uuid": "{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}",
+        "username": "atlassian"
+      },
+      "workspace": {
+        "type": "workspace",
+        "uuid": "{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}",
+        "name": "Atlassian",
+        "slug": "atlassian",
+        "links": {
+          "avatar": {
+            "href": "https://bitbucket.org/workspaces/atlassian/avatar/?ts=1760749566"
+          },
+          "html": {
+            "href": "https://bitbucket.org/atlassian/"
+          },
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/workspaces/atlassian"
+          }
+        }
+      },
+      "is_private": false,
+      "project": {
+        "type": "project",
+        "key": "SJP",
+        "uuid": "{0605ba8e-4c35-4281-b4a5-bdd55eccad34}",
+        "name": "DC Core Backend Platform",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/workspaces/atlassian/projects/SJP"
+          },
+          "html": {
+            "href": "https://bitbucket.org/atlassian/workspace/projects/SJP"
+          },
+          "avatar": {
+            "href": "https://bitbucket.org/atlassian/workspace/projects/SJP/avatar/32?ts=1732875978"
+          }
+        }
+      },
+      "fork_policy": "allow_forks",
+      "created_on": "2011-10-13T23:38:24.977253+00:00",
+      "updated_on": "2026-12-20T04:18:14.522511+00:00",
+      "size": 35511485,
+      "language": "",
+      "uuid": "{a6b287c1-da26-4e03-8fa5-bdbfbdb33af0}",
+      "mainbranch": {
+        "name": "master",
+        "type": "branch"
+      },
+      "override_settings": {
+        "default_merge_strategy": false,
+        "branching_model": false
+      },
+      "parent": null,
+      "enforced_signed_commits": false,
+      "has_issues": false,
+      "has_wiki": false
+    }
+  ],
+  "pagelen": 2,
+  "size": 3,
+  "page": 2,
+  "previous": "{{BASE}}/repositories/atlassian?page=1"
+}

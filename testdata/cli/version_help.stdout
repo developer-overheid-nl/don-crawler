@@ -1,0 +1,7 @@
+All software has versions. This too.
+
+Usage:
+  publiccode-crawler version [flags]
+
+Flags:
+  -h, --help   help for version
