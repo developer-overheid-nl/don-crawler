@@ -6,7 +6,6 @@ Usage:
   publiccode-crawler [command]
 
 Available Commands:
-  completion          Generate the autocompletion script for the specified shell
   crawl               Crawl publiccode.yml files in publishers' repos.
   crawl-software      Crawl a single software by its id.
   download-publishers Download the list of repos and orgs from the onboarding portal.
