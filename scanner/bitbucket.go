@@ -14,16 +14,21 @@ import (
 	"time"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/bitbucket"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
-	"github.com/ktrysmt/go-bitbucket"
 )
 
 type BitBucketScanner struct {
 	client *bitbucket.Client
 }
 
+// NewBitBucketScanner returns an unauthenticated scanner for the Bitbucket
+// API in BITBUCKET_API_BASE_URL (Bitbucket Cloud by default).
 func NewBitBucketScanner() Scanner {
-	client, _ := bitbucket.NewBasicAuth("", "")
+	client, err := bitbucket.NewClientFromEnv()
+	if err != nil {
+		applog.Event("bitbucket_scanner", "create_client").WithError(err).Error("Bitbucket client could not be created")
+	}
 
 	return BitBucketScanner{client: client}
 }
@@ -52,29 +57,25 @@ func (scanner BitBucketScanner) ScanGroupOfRepos(
 
 	owner := splitted[0]
 
-	opt := &bitbucket.RepositoriesOptions{
-		Owner: owner,
-	}
-
-	res, err := scanner.client.Repositories.ListForAccount(opt)
+	repos, err := scanner.client.ListRepositories(context.Background(), owner)
 	if err != nil {
 		return fmt.Errorf("can't list repositories in %s: %w", url.String(), err)
 	}
 
-	for _, r := range res.Items {
-		if r.Is_private {
+	for _, r := range repos {
+		if r.IsPrivate {
 			applog.Event("bitbucket_scanner", "skip_repository").WithFields(map[string]any{
-				applog.FieldRepository: r.Full_name,
+				applog.FieldRepository: r.FullName,
 				applog.FieldReason:     "private",
 			}).Debug("Bitbucket repository skipped")
 
 			continue
 		}
 
-		fileName, err := scanner.bitbucketPubliccodeFileName(owner, r.Slug, r.Mainbranch.Name)
+		fileName, err := scanner.bitbucketPubliccodeFileName(owner, r.Slug, r.MainBranch)
 		if err != nil {
 			applog.Event("bitbucket_scanner", "fetch_publiccode").WithFields(map[string]any{
-				applog.FieldRepository: r.Full_name,
+				applog.FieldRepository: r.FullName,
 				applog.FieldError:      err,
 			}).Debug("publiccode.yml not found")
 
@@ -87,17 +88,17 @@ func (scanner BitBucketScanner) ScanGroupOfRepos(
 		}
 
 		repositories <- common.Repository{
-			Name:         r.Full_name,
+			Name:         r.FullName,
 			Title:        r.Name,
 			Description:  r.Description,
-			FileRawURL:   fmt.Sprintf("https://bitbucket.org/%s/%s/raw/%s/%s", owner, r.Slug, r.Mainbranch.Name, fileName),
+			FileRawURL:   fmt.Sprintf("https://bitbucket.org/%s/%s/raw/%s/%s", owner, r.Slug, r.MainBranch, fileName),
 			URL:          *u,
 			CanonicalURL: *u,
 			IsFork:       bitbucketRepositoryIsFork(&r),
 			IsArchived:   scanner.bitbucketRepositoryIsArchived(owner, r.Slug),
-			GitBranch:    r.Mainbranch.Name,
-			CreatedAt:    bitbucketTime(r.CreatedOnTime),
-			UpdatedAt:    bitbucketTime(r.UpdatedOnTime),
+			GitBranch:    r.MainBranch,
+			CreatedAt:    bitbucketTime(r.CreatedOn),
+			UpdatedAt:    bitbucketTime(r.UpdatedOn),
 			Publisher:    publisher,
 		}
 	}
@@ -121,12 +122,7 @@ func (scanner BitBucketScanner) ScanRepo(
 	owner := splitted[0]
 	slug := splitted[1]
 
-	opt := &bitbucket.RepositoryOptions{
-		Owner:    owner,
-		RepoSlug: slug,
-	}
-
-	repo, err := scanner.client.Repositories.Repository.Get(opt)
+	repo, err := scanner.client.GetRepository(context.Background(), owner, slug)
 	if err != nil {
 		return err
 	}
@@ -142,17 +138,17 @@ func (scanner BitBucketScanner) ScanRepo(
 	}
 
 	repositories <- common.Repository{
-		Name:         repo.Full_name,
+		Name:         repo.FullName,
 		Title:        repo.Name,
 		Description:  repo.Description,
-		FileRawURL:   fmt.Sprintf("https://bitbucket.org/%s/%s/raw/%s/%s", owner, slug, repo.Mainbranch.Name, fileName),
+		FileRawURL:   fmt.Sprintf("https://bitbucket.org/%s/%s/raw/%s/%s", owner, slug, repo.MainBranch, fileName),
 		URL:          url,
 		CanonicalURL: *canonicalURL,
 		IsFork:       bitbucketRepositoryIsFork(repo),
 		IsArchived:   scanner.bitbucketRepositoryIsArchived(owner, repo.Slug),
-		GitBranch:    repo.Mainbranch.Name,
-		CreatedAt:    bitbucketTime(repo.CreatedOnTime),
-		UpdatedAt:    bitbucketTime(repo.UpdatedOnTime),
+		GitBranch:    repo.MainBranch,
+		CreatedAt:    bitbucketTime(repo.CreatedOn),
+		UpdatedAt:    bitbucketTime(repo.UpdatedOn),
 		Publisher:    publisher,
 	}
 
@@ -170,7 +166,7 @@ func bitbucketRepositoryIsFork(repo *bitbucket.Repository) bool {
 }
 
 func (scanner BitBucketScanner) bitbucketRepositoryIsArchived(owner, slug string) bool {
-	archived, err := bitbucketRepositoryArchiveStatus(context.Background(), scanner.client.HttpClient, owner, slug)
+	archived, err := bitbucketRepositoryArchiveStatus(context.Background(), scanner.client.HTTPClient(), owner, slug)
 	if err != nil {
 		applog.Event("bitbucket_scanner", "fetch_archived_status").WithFields(map[string]any{
 			applog.FieldRepository: owner + "/" + slug,
@@ -250,12 +246,7 @@ func (scanner BitBucketScanner) bitbucketPubliccodeFileName(owner, slug, ref str
 	var lastErr error
 
 	for _, name := range common.PubliccodeFileNames {
-		res, err := scanner.client.Repositories.Repository.GetFileContent(&bitbucket.RepositoryFilesOptions{
-			Owner:    owner,
-			RepoSlug: slug,
-			Ref:      ref,
-			Path:     name,
-		})
+		res, err := scanner.client.GetFileContent(context.Background(), owner, slug, ref, name)
 		if err == nil && res != nil {
 			return name, nil
 		}

@@ -18,7 +18,7 @@ import (
 	internalUrl "github.com/developer-overheid-nl/don-crawler/internal"
 	"github.com/developer-overheid-nl/don-crawler/internal/config"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
-	"github.com/hashicorp/go-retryablehttp"
+	"github.com/developer-overheid-nl/don-crawler/internal/retryhttp"
 )
 
 type APIClient struct {
@@ -69,8 +69,7 @@ type repositoryRequest struct {
 
 func NewClient() APIClient {
 	cfg := config.Get()
-	rc := newRetryableClient()
-	retryableClient := rc.StandardClient()
+	retryableClient := newRetryableClient()
 	token := ""
 	tokenFetcher := NewKeycloakTokenFetcherFromEnv()
 
@@ -98,13 +97,10 @@ func NewClient() APIClient {
 	}
 }
 
-func newRetryableClient() *retryablehttp.Client {
-	rc := retryablehttp.NewClient()
-	rc.Logger = nil
-	rc.RetryMax = 3
-	rc.HTTPClient.Timeout = 60 * time.Second
-
-	return rc
+// newRetryableClient retries a request up to three times (see
+// [retryhttp]), each attempt with a time-out of 60 seconds.
+func newRetryableClient() *http.Client {
+	return retryhttp.NewClient(3, 60*time.Second)
 }
 
 func (clt *APIClient) Get(url string) (*http.Response, error) {

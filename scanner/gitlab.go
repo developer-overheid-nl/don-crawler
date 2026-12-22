@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/gitlab"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
-	gitlab "gitlab.com/gitlab-org/api/client-go"
 )
 
 type GitLabScanner struct{}
@@ -148,7 +148,7 @@ func (scanner GitLabScanner) ScanGroupOfRepos(
 			context.Background(),
 			"GetGroup",
 			func() (*gitlab.Group, *gitlab.Response, error) {
-				return git.Groups.GetGroup(groupName, &gitlab.GetGroupOptions{})
+				return git.GetGroup(context.Background(), groupName)
 			},
 		)
 		if err != nil {
@@ -159,16 +159,14 @@ func (scanner GitLabScanner) ScanGroupOfRepos(
 			return err
 		}
 	} else {
-		opts := &gitlab.ListProjectsOptions{
-			ListOptions: gitlab.ListOptions{Page: 1, PerPage: gitlabPerPage},
-		}
+		page := 1
 
 		for {
 			projects, res, err := gitlabCallWithRateLimitRetry(
 				context.Background(),
 				"ListProjects",
 				func() ([]*gitlab.Project, *gitlab.Response, error) {
-					return git.Projects.ListProjects(opts)
+					return git.ListProjects(context.Background(), page, gitlabPerPage)
 				},
 			)
 			if err != nil {
@@ -185,7 +183,7 @@ func (scanner GitLabScanner) ScanGroupOfRepos(
 				break
 			}
 
-			opts.Page = res.NextPage
+			page = int(res.NextPage)
 		}
 	}
 
@@ -211,7 +209,7 @@ func (scanner GitLabScanner) ScanRepo(
 		context.Background(),
 		"GetProject",
 		func() (*gitlab.Project, *gitlab.Response, error) {
-			return git.Projects.GetProject(projectName, &gitlab.GetProjectOptions{})
+			return git.GetProject(context.Background(), projectName)
 		},
 	)
 	if err != nil {
@@ -239,15 +237,11 @@ func lastCommitTimeGitLab(repoURL url.URL) (time.Time, error) {
 		return time.Time{}, err
 	}
 
-	opts := &gitlab.ListCommitsOptions{
-		ListOptions: gitlab.ListOptions{Page: 1, PerPage: 1},
-	}
-
 	commits, _, err := gitlabCallWithRateLimitRetry(
 		context.Background(),
 		"ListCommits",
 		func() ([]*gitlab.Commit, *gitlab.Response, error) {
-			return client.Commits.ListCommits(projectPath, opts)
+			return client.ListCommits(context.Background(), projectPath, 1, 1)
 		},
 	)
 	if err != nil {
@@ -296,17 +290,19 @@ func gitlabUpdatedAt(project gitlab.Project) time.Time {
 	return gitlabTime(project.UpdatedAt)
 }
 
+// gitlabHTTPClient is shared by the GitLab clients, so connections are
+// reused. Like before, there is no overall time-out.
+var gitlabHTTPClient = &http.Client{}
+
+// newGitlabClient returns an unauthenticated client for the GitLab instance
+// of u, or gitlab.com if u has no host. The client does not retry:
+// gitlabCallWithRateLimitRetry handles rate limits and logs them.
 func newGitlabClient(u url.URL) (*gitlab.Client, error) {
-	// Without retries in the library: it waits for a 429 until RateLimit-Reset
-	// without logging, up to five times per call, which could stall the crawl
-	// for hours. gitlabCallWithRateLimitRetry handles rate limits and logs them.
 	if u.Scheme == "" || u.Host == "" {
-		return gitlab.NewAuthSourceClient(gitlab.Unauthenticated{}, gitlab.WithoutRetries())
+		return gitlab.NewClient(gitlab.DefaultBaseURL, gitlabHTTPClient)
 	}
 
-	base := fmt.Sprintf("%s://%s/api/v4", u.Scheme, u.Host)
-
-	return gitlab.NewAuthSourceClient(gitlab.Unauthenticated{}, gitlab.WithBaseURL(base), gitlab.WithoutRetries())
+	return gitlab.NewClient(fmt.Sprintf("%s://%s/api/v4", u.Scheme, u.Host), gitlabHTTPClient)
 }
 
 func gitlabRateLimitReset(resp *gitlab.Response, err error) (time.Time, bool) {
@@ -319,13 +315,10 @@ func gitlabRateLimitReset(resp *gitlab.Response, err error) (time.Time, bool) {
 		return time.Time{}, true
 	}
 
-	var errResp *gitlab.ErrorResponse
+	var errResp *gitlab.APIError
 	if errors.As(err, &errResp) && errResp.HasStatusCode(http.StatusTooManyRequests) {
-		if errResp.Response != nil {
-			reset, ok := common.RateLimitResetFromHeaders(errResp.Response.Header)
-			if ok {
-				return reset, true
-			}
+		if reset, ok := common.RateLimitResetFromHeaders(errResp.Header); ok {
+			return reset, true
 		}
 
 		return time.Time{}, true
@@ -367,18 +360,14 @@ func addGroupProjects(
 	// depth, so there is no need to walk the subgroups as well. Doing so sent
 	// a project once for every group above it and cost an API call per
 	// subgroup.
-	includeSubgroups := true
-	opts := &gitlab.ListGroupProjectsOptions{
-		ListOptions:      gitlab.ListOptions{Page: 1, PerPage: gitlabPerPage},
-		IncludeSubGroups: &includeSubgroups,
-	}
+	page := 1
 
 	for {
 		projects, res, err := gitlabCallWithRateLimitRetry(
 			context.Background(),
 			"ListGroupProjects",
 			func() ([]*gitlab.Project, *gitlab.Response, error) {
-				return client.Groups.ListGroupProjects(group.ID, opts)
+				return client.ListGroupProjects(context.Background(), group.ID, true, page, gitlabPerPage)
 			},
 		)
 		if err != nil {
@@ -396,7 +385,7 @@ func addGroupProjects(
 			break
 		}
 
-		opts.Page = res.NextPage
+		page = int(res.NextPage)
 	}
 
 	return nil

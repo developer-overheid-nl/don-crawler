@@ -3,15 +3,15 @@ package scanner
 import (
 	"testing"
 
-	"github.com/google/go-github/v90/github"
-	"github.com/ktrysmt/go-bitbucket"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/bitbucket"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/github"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/gitlab"
 	"github.com/stretchr/testify/assert"
-	gitlab "gitlab.com/gitlab-org/api/client-go"
 )
 
 func TestGitHubRepositoryIsFork(t *testing.T) {
-	assert.True(t, githubRepositoryIsFork(&github.Repository{Fork: github.Bool(true)}))
-	assert.False(t, githubRepositoryIsFork(&github.Repository{Fork: github.Bool(false)}))
+	assert.True(t, githubRepositoryIsFork(&github.Repository{Fork: true}))
+	assert.False(t, githubRepositoryIsFork(&github.Repository{Fork: false}))
 	assert.False(t, githubRepositoryIsFork(nil))
 }
 

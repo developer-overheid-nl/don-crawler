@@ -3,11 +3,11 @@ package scanner
 import (
 	"testing"
 
-	"github.com/google/go-github/v90/github"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/github"
 )
 
 func TestGithubPubliccodeEntry(t *testing.T) {
-	entry := func(name string) *github.RepositoryContent { return &github.RepositoryContent{Name: github.Ptr(name)} }
+	entry := func(name string) *github.RepositoryContent { return &github.RepositoryContent{Name: name} }
 
 	tests := []struct {
 		name    string
@@ -23,9 +23,13 @@ func TestGithubPubliccodeEntry(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := githubPubliccodeEntry(tt.entries)
-			if got.GetName() != tt.want {
-				t.Fatalf("githubPubliccodeEntry() = %q, want %q", got.GetName(), tt.want)
+			got := ""
+			if entry := githubPubliccodeEntry(tt.entries); entry != nil {
+				got = entry.Name
+			}
+
+			if got != tt.want {
+				t.Fatalf("githubPubliccodeEntry() = %q, want %q", got, tt.want)
 			}
 		})
 	}

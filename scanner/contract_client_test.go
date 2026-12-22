@@ -5,9 +5,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/google/go-github/v90/github"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/github"
 	"github.com/stretchr/testify/require"
-	"golang.org/x/oauth2"
 )
 
 // githubContractScanner geeft een GitHubScanner die server als GitHub API
@@ -16,14 +15,9 @@ import (
 func githubContractScanner(t *testing.T, server *httptest.Server, token string) GitHubScanner {
 	t.Helper()
 
-	ctx := context.WithValue(context.Background(), oauth2.HTTPClient, server.Client())
-	httpClient := oauth2.NewClient(ctx, oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token}))
-
-	baseURL := server.URL + "/"
-	client, err := github.NewClient(
-		github.WithHTTPClient(httpClient),
-		github.WithURLs(&baseURL, nil),
-	)
+	client, err := github.NewClient(server.URL+"/", server.Client(), func(context.Context) (string, error) {
+		return token, nil
+	})
 	require.NoError(t, err)
 
 	return GitHubScanner{client: client, ctx: context.Background()}
