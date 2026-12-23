@@ -12,10 +12,9 @@ import (
 	"time"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/github"
 	githubapp "github.com/developer-overheid-nl/don-crawler/internal/githubapp"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
-	"github.com/google/go-github/v90/github"
-	"golang.org/x/oauth2"
 )
 
 type GitHubScanner struct {
@@ -34,8 +33,6 @@ var githubCommitRateLimit = struct {
 func NewGitHubScanner() Scanner {
 	ctx := context.Background()
 
-	var httpClient *http.Client
-
 	provider, err := githubapp.DefaultProvider()
 	if err != nil {
 		applog.Event("github_scanner", "configure_auth").
@@ -51,9 +48,7 @@ func NewGitHubScanner() Scanner {
 		WithField("auth_type", "github_app_installation_token").
 		Info("GitHub API authentication configured")
 
-	httpClient = oauth2.NewClient(ctx, provider.TokenSource(ctx))
-
-	client, err := github.NewClient(github.WithHTTPClient(httpClient))
+	client, err := github.NewClient(github.DefaultBaseURL, nil, provider.AccessToken)
 	if err != nil {
 		applog.Event("github_scanner", "create_client").WithError(err).Fatal("GitHub client could not be created")
 	}
@@ -70,7 +65,7 @@ func (scanner GitHubScanner) ScanGroupOfRepos(
 ) error {
 	applog.Event("github_scanner", "scan_group").WithField("source", url.String()).Debug("GitHub group scan started")
 
-	opt := &github.RepositoryListByOrgOptions{}
+	page := 0
 
 	splitted := strings.Split(strings.Trim(url.Path, "/"), "/")
 	if len(splitted) != 1 {
@@ -81,15 +76,15 @@ func (scanner GitHubScanner) ScanGroupOfRepos(
 
 	for {
 	Retry:
-		repos, resp, err := scanner.client.Repositories.ListByOrg(scanner.ctx, orgName, opt)
+		repos, resp, err := scanner.client.ListByOrg(scanner.ctx, orgName, page)
 
 		var rateLimitError *github.RateLimitError
 		if errors.As(err, &rateLimitError) {
 			applog.Event("github_scanner", "wait_for_rate_limit").WithFields(map[string]any{
 				"source":              url.String(),
-				applog.FieldResetTime: resp.Rate.Reset.Time,
+				applog.FieldResetTime: rateLimitError.Rate.Reset,
 			}).Info("GitHub API rate limited; waiting before retry")
-			time.Sleep(time.Until(resp.Rate.Reset.Time))
+			time.Sleep(time.Until(rateLimitError.Rate.Reset))
 
 			goto Retry
 		}
@@ -108,7 +103,7 @@ func (scanner GitHubScanner) ScanGroupOfRepos(
 				applog.FieldError: err,
 			}).Debug("GitHub organisation repositories could not be listed; trying user repositories")
 
-			repos, resp, err = scanner.client.Repositories.ListByUser(scanner.ctx, orgName, nil)
+			repos, resp, err = scanner.client.ListByUser(scanner.ctx, orgName)
 			if err != nil {
 				return fmt.Errorf("can't list repositories in %s (not an GitHub organization?): %w", url.String(), err)
 			}
@@ -120,10 +115,10 @@ func (scanner GitHubScanner) ScanGroupOfRepos(
 
 		// Add repositories to the channel that will perform the check on everyone.
 		for _, r := range repos {
-			if isDotGitHubRepoName(r.GetName()) {
-				repoRef := r.GetHTMLURL()
+			if isDotGitHubRepoName(r.Name) {
+				repoRef := r.HTMLURL
 				if repoRef == "" {
-					repoRef = r.GetFullName()
+					repoRef = r.FullName
 				}
 
 				if repoRef == "" {
@@ -138,10 +133,10 @@ func (scanner GitHubScanner) ScanGroupOfRepos(
 				continue
 			}
 
-			repoURL, err := url.Parse(*r.HTMLURL)
+			repoURL, err := url.Parse(r.HTMLURL)
 			if err != nil {
 				applog.Event("github_scanner", "parse_repository_url").WithFields(map[string]any{
-					applog.FieldRepository: *r.URL,
+					applog.FieldRepository: r.URL,
 					applog.FieldError:      err,
 				}).Error("GitHub repository URL could not be parsed")
 
@@ -169,7 +164,7 @@ func (scanner GitHubScanner) ScanGroupOfRepos(
 			break
 		}
 
-		opt.Page = resp.NextPage
+		page = resp.NextPage
 	}
 
 	return nil
@@ -202,15 +197,15 @@ func (scanner GitHubScanner) ScanRepo(
 	}
 
 Retry:
-	repo, resp, err := scanner.client.Repositories.Get(scanner.ctx, orgName, repoName)
+	repo, _, err := scanner.client.GetRepository(scanner.ctx, orgName, repoName)
 
 	var rateLimitError *github.RateLimitError
 	if errors.As(err, &rateLimitError) {
 		applog.Event("github_scanner", "wait_for_rate_limit").WithFields(map[string]any{
 			applog.FieldRepository: url.String(),
-			applog.FieldResetTime:  resp.Rate.Reset.Time,
+			applog.FieldResetTime:  rateLimitError.Rate.Reset,
 		}).Info("GitHub API rate limited; waiting before retry")
-		time.Sleep(time.Until(resp.Rate.Reset.Time))
+		time.Sleep(time.Until(rateLimitError.Rate.Reset))
 
 		goto Retry
 	}
@@ -226,18 +221,18 @@ Retry:
 		return fmt.Errorf("can't get repo %s: %w", url.String(), err)
 	}
 
-	if repo.GetPrivate() {
-		return fmt.Errorf("%w: private repo %s", ErrRepositorySkipped, repo.GetFullName())
+	if repo.Private {
+		return fmt.Errorf("%w: private repo %s", ErrRepositorySkipped, repo.FullName)
 	}
 
 	// List the root once instead of requesting each accepted file name.
-	_, rootEntries, resp, err := scanner.client.Repositories.GetContents(scanner.ctx, orgName, repoName, "", nil)
+	_, rootEntries, resp, err := scanner.client.GetContents(scanner.ctx, orgName, repoName, "")
 	if errors.As(err, &rateLimitError) {
 		applog.Event("github_scanner", "wait_for_rate_limit").WithFields(map[string]any{
 			applog.FieldRepository: url.String(),
-			applog.FieldResetTime:  resp.Rate.Reset.Time,
+			applog.FieldResetTime:  rateLimitError.Rate.Reset,
 		}).Info("GitHub API rate limited; waiting before retry")
-		time.Sleep(time.Until(resp.Rate.Reset.Time))
+		time.Sleep(time.Until(rateLimitError.Rate.Reset))
 
 		goto Retry
 	}
@@ -253,36 +248,36 @@ Retry:
 	if err != nil {
 		// An empty repository has no root contents.
 		if resp == nil || resp.StatusCode != http.StatusNotFound {
-			return fmt.Errorf("[%s]: failed to list repository root: %w", *repo.FullName, err)
+			return fmt.Errorf("[%s]: failed to list repository root: %w", repo.FullName, err)
 		}
 	} else if file := githubPubliccodeEntry(rootEntries); file != nil {
 		if file.DownloadURL == nil {
 			applog.Event("github_scanner", "fetch_publiccode").WithFields(map[string]any{
-				applog.FieldRepository: *repo.FullName,
+				applog.FieldRepository: repo.FullName,
 				applog.FieldReason:     "not_regular_file",
-			}).Warnf("%s could not be downloaded", file.GetName())
+			}).Warnf("%s could not be downloaded", file.Name)
 		} else {
 			fileRawURL = *file.DownloadURL
 		}
 	}
 
-	canonicalURL, err := url.Parse(*repo.CloneURL)
+	canonicalURL, err := url.Parse(repo.CloneURL)
 	if err != nil {
 		return fmt.Errorf("failed to get canonical repo URL for %s: %w", url.String(), err)
 	}
 
 	repositories <- common.Repository{
-		Name:         *repo.FullName,
-		Title:        repo.GetName(),
-		Description:  repo.GetDescription(),
+		Name:         repo.FullName,
+		Title:        repo.Name,
+		Description:  repo.Description,
 		FileRawURL:   fileRawURL,
 		URL:          url,
 		CanonicalURL: *canonicalURL,
 		IsFork:       githubRepositoryIsFork(repo),
-		IsArchived:   repo.GetArchived(),
-		GitBranch:    *repo.DefaultBranch,
-		CreatedAt:    repo.GetCreatedAt().Time,
-		UpdatedAt:    repo.GetUpdatedAt().Time,
+		IsArchived:   repo.Archived,
+		GitBranch:    repo.DefaultBranch,
+		CreatedAt:    repo.CreatedAt,
+		UpdatedAt:    repo.UpdatedAt,
 		Publisher:    publisher,
 		Headers:      make(map[string]string),
 	}
@@ -307,15 +302,11 @@ func (scanner GitHubScanner) lastCommitTimeFromAPI(repoURL url.URL) (time.Time, 
 		return time.Time{}, RateLimitError{Provider: githubProvider, Reset: reset}
 	}
 
-	opts := &github.CommitsListOptions{
-		ListOptions: github.ListOptions{PerPage: 1},
-	}
-
-	commits, _, err := scanner.client.Repositories.ListCommits(scanner.ctx, owner, repo, opts)
+	commits, _, err := scanner.client.ListCommits(scanner.ctx, owner, repo, 1)
 	if err != nil {
 		var rateLimitError *github.RateLimitError
 		if errors.As(err, &rateLimitError) {
-			reset := rateLimitError.Rate.Reset.Time
+			reset := rateLimitError.Rate.Reset
 			setGitHubCommitRateLimit(reset)
 
 			return time.Time{}, RateLimitError{Provider: githubProvider, Reset: reset}
@@ -338,11 +329,11 @@ func (scanner GitHubScanner) lastCommitTimeFromAPI(repoURL url.URL) (time.Time, 
 
 	commit := commits[0].Commit
 	if commit.Committer != nil && commit.Committer.Date != nil {
-		return commit.Committer.Date.Time, nil
+		return *commit.Committer.Date, nil
 	}
 
 	if commit.Author != nil && commit.Author.Date != nil {
-		return commit.Author.Date.Time, nil
+		return *commit.Author.Date, nil
 	}
 
 	return time.Time{}, errors.New("commit date missing")
@@ -407,7 +398,7 @@ func isDotGitHubRepoName(repoName string) bool {
 }
 
 func githubRepositoryIsFork(repo *github.Repository) bool {
-	return repo != nil && repo.GetFork()
+	return repo != nil && repo.Fork
 }
 
 // githubPubliccodeEntry returns the publiccode file among the root entries of a
@@ -415,7 +406,7 @@ func githubRepositoryIsFork(repo *github.Repository) bool {
 func githubPubliccodeEntry(entries []*github.RepositoryContent) *github.RepositoryContent {
 	for _, name := range common.PubliccodeFileNames {
 		for _, entry := range entries {
-			if entry.GetName() == name {
+			if entry.Name == name {
 				return entry
 			}
 		}

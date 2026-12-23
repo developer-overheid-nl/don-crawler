@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
-	"github.com/spf13/viper"
+	"github.com/developer-overheid-nl/don-crawler/internal/config/configtest"
 )
 
 func TestPickPubliccodeName(t *testing.T) {
@@ -48,8 +48,7 @@ func createCloneWithFiles(t *testing.T, files ...string) common.Repository {
 	t.Helper()
 
 	dataDir := t.TempDir()
-	viper.Set("DATADIR", dataDir)
-	t.Cleanup(viper.Reset)
+	configtest.SetDataDir(t, dataDir)
 
 	work := t.TempDir()
 	run(t, work, "init", "-q", "-b", "main")
@@ -113,8 +112,7 @@ func TestFindPubliccodeFileReadsClone(t *testing.T) {
 }
 
 func TestFindPubliccodeFileWithoutCloneFails(t *testing.T) {
-	viper.Set("DATADIR", t.TempDir())
-	t.Cleanup(viper.Reset)
+	configtest.SetDataDir(t, t.TempDir())
 
 	_, err := FindPubliccodeFile(common.Repository{Name: "org/repo", URL: url.URL{Host: "gitlab.example.org"}})
 	if err == nil || errors.Is(err, ErrPubliccodeNotFound) {

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/spf13/viper"
+	"github.com/developer-overheid-nl/don-crawler/internal/config"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -21,15 +21,40 @@ func preserveGlobalLogger(t *testing.T) {
 
 	originalLogger := slog.Default()
 
+	restoreConfig := config.Set(config.Defaults())
+
 	t.Cleanup(func() {
 		slog.SetDefault(originalLogger)
-		viper.Reset()
+		restoreConfig()
 	})
+}
+
+// setConfig past de actieve configuratie aan; preserveGlobalLogger herstelt die.
+func setConfig(update func(*config.Config)) {
+	cfg := config.Get()
+	update(&cfg)
+	config.Set(cfg)
+}
+
+func TestRunFailsFastOnInvalidConfiguration(t *testing.T) {
+	for _, key := range []string{"ACTIVITY_DAYS", "ENABLE_FILE_LOG", "CLEANUP_GIT_CLONES"} {
+		t.Run(key, func(t *testing.T) {
+			preserveGlobalLogger(t)
+			t.Setenv(key, "ongeldig")
+
+			var console bytes.Buffer
+			slog.SetDefault(slog.New(slog.NewJSONHandler(&console, nil)))
+
+			assert.Equal(t, 1, run())
+			assert.Contains(t, console.String(), "Configuration is invalid")
+			assert.Contains(t, console.String(), key)
+			assert.Equal(t, config.Defaults(), config.Get(), "invalid configuration must not be activated")
+		})
+	}
 }
 
 func TestConfigureLoggingDefaultsToInfo(t *testing.T) {
 	preserveGlobalLogger(t)
-	viper.Reset()
 
 	var console bytes.Buffer
 	closer, err := configureLogging(&console)
@@ -46,7 +71,6 @@ func TestConfigureLoggingDefaultsToInfo(t *testing.T) {
 
 func TestConfigureLoggingWritesStructuredApplicationContext(t *testing.T) {
 	preserveGlobalLogger(t)
-	viper.Reset()
 
 	var console bytes.Buffer
 	closer, err := configureLogging(&console)
@@ -76,7 +100,6 @@ func TestConfigureLoggingWritesStructuredApplicationContext(t *testing.T) {
 
 func TestConfigureLoggingPreservesSuppliedContext(t *testing.T) {
 	preserveGlobalLogger(t)
-	viper.Reset()
 
 	var console bytes.Buffer
 	closer, err := configureLogging(&console)
@@ -98,7 +121,6 @@ func TestConfigureLoggingPreservesSuppliedContext(t *testing.T) {
 
 func TestConfigureLoggingSerializesErrorsAsStrings(t *testing.T) {
 	preserveGlobalLogger(t)
-	viper.Reset()
 
 	var console bytes.Buffer
 	closer, err := configureLogging(&console)
@@ -120,8 +142,7 @@ func TestConfigureLoggingSerializesErrorsAsStrings(t *testing.T) {
 
 func TestConfigureLoggingUsesConfiguredLevel(t *testing.T) {
 	preserveGlobalLogger(t)
-	viper.Reset()
-	viper.Set("LOG_LEVEL", "debug")
+	setConfig(func(cfg *config.Config) { cfg.LogLevel = "debug" })
 
 	var console bytes.Buffer
 	closer, err := configureLogging(&console)
@@ -136,8 +157,7 @@ func TestConfigureLoggingUsesConfiguredLevel(t *testing.T) {
 
 func TestConfigureLoggingRejectsInvalidLevel(t *testing.T) {
 	preserveGlobalLogger(t)
-	viper.Reset()
-	viper.Set("LOG_LEVEL", "verbose-ish")
+	setConfig(func(cfg *config.Config) { cfg.LogLevel = "verbose-ish" })
 
 	_, err := configureLogging(io.Discard)
 
@@ -146,8 +166,7 @@ func TestConfigureLoggingRejectsInvalidLevel(t *testing.T) {
 
 func TestConfigureLoggingRejectsTraceLevel(t *testing.T) {
 	preserveGlobalLogger(t)
-	viper.Reset()
-	viper.Set("LOG_LEVEL", "trace")
+	setConfig(func(cfg *config.Config) { cfg.LogLevel = "trace" })
 
 	_, err := configureLogging(io.Discard)
 
@@ -156,10 +175,11 @@ func TestConfigureLoggingRejectsTraceLevel(t *testing.T) {
 
 func TestConfigureLoggingWritesToConsoleAndOptionalFile(t *testing.T) {
 	preserveGlobalLogger(t)
-	viper.Reset()
 	logPath := filepath.Join(t.TempDir(), "crawler.log")
-	viper.Set("ENABLE_FILE_LOG", true)
-	viper.Set("LOG_FILE", logPath)
+	setConfig(func(cfg *config.Config) {
+		cfg.EnableFileLog = true
+		cfg.LogFile = logPath
+	})
 
 	var console bytes.Buffer
 	closer, err := configureLogging(&console)

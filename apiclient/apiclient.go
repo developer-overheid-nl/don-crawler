@@ -16,9 +16,9 @@ import (
 
 	"github.com/developer-overheid-nl/don-crawler/common"
 	internalUrl "github.com/developer-overheid-nl/don-crawler/internal"
+	"github.com/developer-overheid-nl/don-crawler/internal/config"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
-	"github.com/hashicorp/go-retryablehttp"
-	"github.com/spf13/viper"
+	"github.com/developer-overheid-nl/don-crawler/internal/retryhttp"
 )
 
 type APIClient struct {
@@ -68,8 +68,8 @@ type repositoryRequest struct {
 }
 
 func NewClient() APIClient {
-	rc := newRetryableClient()
-	retryableClient := rc.StandardClient()
+	cfg := config.Get()
+	retryableClient := newRetryableClient()
 	token := ""
 	tokenFetcher := NewKeycloakTokenFetcherFromEnv()
 
@@ -89,21 +89,18 @@ func NewClient() APIClient {
 	}
 
 	return APIClient{
-		baseURL:         viper.GetString("API_BASEURL"),
+		baseURL:         cfg.APIBaseURL,
 		retryableClient: retryableClient,
 		token:           token,
-		xAPIKey:         viper.GetString("API_X_API_KEY"),
+		xAPIKey:         cfg.APIXAPIKey,
 		tokenFetcher:    tokenFetcher,
 	}
 }
 
-func newRetryableClient() *retryablehttp.Client {
-	rc := retryablehttp.NewClient()
-	rc.Logger = nil
-	rc.RetryMax = 3
-	rc.HTTPClient.Timeout = 60 * time.Second
-
-	return rc
+// newRetryableClient retries a request up to three times (see
+// [retryhttp]), each attempt with a time-out of 60 seconds.
+func newRetryableClient() *http.Client {
+	return retryhttp.NewClient(3, 60*time.Second)
 }
 
 func (clt *APIClient) Get(url string) (*http.Response, error) {

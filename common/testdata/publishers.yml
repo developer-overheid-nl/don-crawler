@@ -1,0 +1,23 @@
+# Representatieve publishers-lijst (vormen zoals in het register en uit download-publishers).
+---
+- id: kiesraad
+  name: Kiesraad
+  org: https://code.overheid.nl/kiesraad
+  repos:
+    - https://github.com/kiesraad/abacus
+    - https://gitlab.com/kiesraad/osv2020
+  organisationUrl: https://www.kiesraad.nl
+- id: "00000001234567890000"
+  name: Gemeente Voorbeeld
+  org: https://github.com/gemeente-voorbeeld/
+  repos: []
+- id: 12345
+  name: yes
+  org: https://bitbucket.org/voorbeeld?tab=repos#top
+- name: Alleen repos
+  id: alleen-repos
+  org:
+  repos:
+    - https://github.com/org/repo.git
+    - http://git.example.org:8080/group/sub/project
+  onbekendVeld: wordt genegeerd

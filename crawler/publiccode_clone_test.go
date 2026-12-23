@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
-	"github.com/spf13/viper"
+	"github.com/developer-overheid-nl/don-crawler/internal/config/configtest"
 )
 
 const filesAPIPath = "/api/v4/projects/42/repository/files/publiccode.yml/raw?ref=main"
@@ -67,8 +67,7 @@ func TestResolvePubliccodeFileFallsBackToHTTPWithoutClone(t *testing.T) {
 	}))
 	defer server.Close()
 
-	viper.Set("DATADIR", t.TempDir())
-	t.Cleanup(viper.Reset)
+	configtest.SetDataDir(t, t.TempDir())
 
 	repository := common.Repository{
 		Name:       "org/repo",
@@ -103,8 +102,7 @@ func createCloneWithFiles(t *testing.T, files ...string) common.Repository {
 	t.Helper()
 
 	dataDir := t.TempDir()
-	viper.Set("DATADIR", dataDir)
-	t.Cleanup(viper.Reset)
+	configtest.SetDataDir(t, dataDir)
 
 	work := t.TempDir()
 	gitRun(t, work, "init", "-q", "-b", "main")

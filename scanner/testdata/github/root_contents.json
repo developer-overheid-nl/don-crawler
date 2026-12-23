@@ -1,0 +1,66 @@
+[
+  {
+    "name": "LICENSE",
+    "path": "LICENSE",
+    "sha": "abad92e9dc47bb937be7c02ff4dffff016552b46",
+    "size": 15635,
+    "url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/contents/LICENSE?ref=main",
+    "html_url": "https://github.com/developer-overheid-nl/don-crawler/blob/main/LICENSE",
+    "git_url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/blobs/abad92e9dc47bb937be7c02ff4dffff016552b46",
+    "download_url": "https://raw.githubusercontent.com/developer-overheid-nl/don-crawler/main/LICENSE",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/developer-overheid-nl/don-crawler/contents/LICENSE?ref=main",
+      "git": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/blobs/abad92e9dc47bb937be7c02ff4dffff016552b46",
+      "html": "https://github.com/developer-overheid-nl/don-crawler/blob/main/LICENSE"
+    }
+  },
+  {
+    "name": "README.md",
+    "path": "README.md",
+    "sha": "845cfc3bcbf521b2f6594b45aec8d4b4fa6e4a67",
+    "size": 8631,
+    "url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/contents/README.md?ref=main",
+    "html_url": "https://github.com/developer-overheid-nl/don-crawler/blob/main/README.md",
+    "git_url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/blobs/845cfc3bcbf521b2f6594b45aec8d4b4fa6e4a67",
+    "download_url": "https://raw.githubusercontent.com/developer-overheid-nl/don-crawler/main/README.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/developer-overheid-nl/don-crawler/contents/README.md?ref=main",
+      "git": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/blobs/845cfc3bcbf521b2f6594b45aec8d4b4fa6e4a67",
+      "html": "https://github.com/developer-overheid-nl/don-crawler/blob/main/README.md"
+    }
+  },
+  {
+    "name": "publiccode.yml",
+    "path": "publiccode.yml",
+    "sha": "32a796e86344870382256ee0e867a3c8fbf70d83",
+    "size": 1068,
+    "url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/contents/publiccode.yml?ref=main",
+    "html_url": "https://github.com/developer-overheid-nl/don-crawler/blob/main/publiccode.yml",
+    "git_url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/blobs/32a796e86344870382256ee0e867a3c8fbf70d83",
+    "download_url": "https://raw.githubusercontent.com/developer-overheid-nl/don-crawler/main/publiccode.yml",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/developer-overheid-nl/don-crawler/contents/publiccode.yml?ref=main",
+      "git": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/blobs/32a796e86344870382256ee0e867a3c8fbf70d83",
+      "html": "https://github.com/developer-overheid-nl/don-crawler/blob/main/publiccode.yml"
+    }
+  },
+  {
+    "name": "scanner",
+    "path": "scanner",
+    "sha": "9a42115239038b4d9c63887b4b99fadd4d549e77",
+    "size": 0,
+    "url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/contents/scanner?ref=main",
+    "html_url": "https://github.com/developer-overheid-nl/don-crawler/tree/main/scanner",
+    "git_url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/trees/9a42115239038b4d9c63887b4b99fadd4d549e77",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/developer-overheid-nl/don-crawler/contents/scanner?ref=main",
+      "git": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/trees/9a42115239038b4d9c63887b4b99fadd4d549e77",
+      "html": "https://github.com/developer-overheid-nl/don-crawler/tree/main/scanner"
+    }
+  }
+]

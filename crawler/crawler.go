@@ -13,13 +13,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alranel/go-vcsurl/v2"
 	"github.com/developer-overheid-nl/don-crawler/apiclient"
 	"github.com/developer-overheid-nl/don-crawler/common"
 	"github.com/developer-overheid-nl/don-crawler/git"
+	"github.com/developer-overheid-nl/don-crawler/internal/config"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
+	"github.com/developer-overheid-nl/don-crawler/internal/vcshost"
 	"github.com/developer-overheid-nl/don-crawler/scanner"
-	"github.com/spf13/viper"
 )
 
 const (
@@ -86,7 +86,7 @@ func NewCrawler(dryRun bool) *Crawler {
 
 	c.DryRun = dryRun
 
-	datadir := viper.GetString("DATADIR")
+	datadir := config.Get().DataDir
 	if err := os.MkdirAll(datadir, 0o744); err != nil {
 		applog.Event("crawler", "create_data_directory").WithFields(map[string]any{
 			"data_directory":  datadir,
@@ -133,11 +133,11 @@ func (c *Crawler) CrawlSoftwareByID(_ string, _ common.Publisher) error {
 	// log.Infof("Processing repository: %s", softwareURL.String())
 
 	// switch {
-	// case vcsurl.IsGitHub(repoURL):
+	// case vcshost.IsGitHub(repoURL):
 	// 	err = c.gitHubScanner.ScanRepo(*repoURL, publisher, c.repositories)
-	// case vcsurl.IsBitBucket(repoURL):
+	// case vcshost.IsBitBucket(repoURL):
 	// 	err = c.bitBucketScanner.ScanRepo(*repoURL, publisher, c.repositories)
-	// case vcsurl.IsGitLab(repoURL):
+	// case vcshost.IsGitLab(repoURL):
 	// 	err = c.gitLabScanner.ScanRepo(*repoURL, publisher, c.repositories)
 	// default:
 	// 	err = fmt.Errorf(
@@ -205,7 +205,7 @@ func (c *Crawler) CrawlPublishers(publishers []common.Publisher) error {
 // isForgejo reports whether u is hosted on a Forgejo or Gitea instance, such as
 // code.overheid.nl. Both expose the same API.
 func isForgejo(u *url.URL) bool {
-	return vcsurl.IsForgeJo(u) || vcsurl.IsGitea(u)
+	return vcshost.IsForgejo(u) || vcshost.IsGitea(u)
 }
 
 // ScanPublisher scans all the publisher' repositories and sends any repository
@@ -221,11 +221,11 @@ func (c *Crawler) ScanPublisher(publisher common.Publisher) {
 	orgURL := url.URL(publisher.Organization)
 
 	switch {
-	case vcsurl.IsGitHub(&orgURL):
+	case vcshost.IsGitHub(&orgURL):
 		err = c.gitHubScanner.ScanGroupOfRepos(orgURL, publisher, c.repositories)
-	case vcsurl.IsBitBucket(&orgURL):
+	case vcshost.IsBitBucket(&orgURL):
 		err = c.bitBucketScanner.ScanGroupOfRepos(orgURL, publisher, c.repositories)
-	case vcsurl.IsGitLab(&orgURL):
+	case vcshost.IsGitLab(&orgURL):
 		err = c.gitLabScanner.ScanGroupOfRepos(orgURL, publisher, c.repositories)
 	case isForgejo(&orgURL):
 		err = c.forgejoScanner.ScanGroupOfRepos(orgURL, publisher, c.repositories)
@@ -257,11 +257,11 @@ func (c *Crawler) ScanPublisher(publisher common.Publisher) {
 		repoURL := url.URL(u)
 
 		switch {
-		case vcsurl.IsGitHub(&repoURL):
+		case vcshost.IsGitHub(&repoURL):
 			err = c.gitHubScanner.ScanRepo(repoURL, publisher, c.repositories)
-		case vcsurl.IsBitBucket(&repoURL):
+		case vcshost.IsBitBucket(&repoURL):
 			err = c.bitBucketScanner.ScanRepo(repoURL, publisher, c.repositories)
-		case vcsurl.IsGitLab(&repoURL):
+		case vcshost.IsGitLab(&repoURL):
 			err = c.gitLabScanner.ScanRepo(repoURL, publisher, c.repositories)
 		case isForgejo(&repoURL):
 			err = c.forgejoScanner.ScanRepo(repoURL, publisher, c.repositories)
@@ -317,7 +317,7 @@ func (c *Crawler) ProcessRepo(repository common.Repository) {
 
 	cloneErr := c.cloneAndLogActivity(repository, cloneURL)
 
-	if viper.GetBool("CLEANUP_GIT_CLONES") {
+	if config.Get().CleanupGitClones {
 		defer func() {
 			if err := git.RemoveRepository(repository.URL.Host, repository.Name); err != nil {
 				applog.Event("crawler", "remove_clone").WithFields(map[string]any{
@@ -626,11 +626,11 @@ func (c *Crawler) lastActivityFromAPI(repository common.Repository) (time.Time, 
 	var apiErr error
 
 	switch {
-	case vcsurl.IsGitHub(&repository.CanonicalURL):
+	case vcshost.IsGitHub(&repository.CanonicalURL):
 		apiLastActivity, apiErr = c.gitHubScanner.LastCommitTimeFromAPI(repository.CanonicalURL)
-	case vcsurl.IsBitBucket(&repository.CanonicalURL):
+	case vcshost.IsBitBucket(&repository.CanonicalURL):
 		apiLastActivity, apiErr = c.bitBucketScanner.LastCommitTimeFromAPI(repository.CanonicalURL)
-	case vcsurl.IsGitLab(&repository.CanonicalURL):
+	case vcshost.IsGitLab(&repository.CanonicalURL):
 		apiLastActivity, apiErr = c.gitLabScanner.LastCommitTimeFromAPI(repository.CanonicalURL)
 	case isForgejo(&repository.CanonicalURL):
 		apiLastActivity, apiErr = c.forgejoScanner.LastCommitTimeFromAPI(repository.CanonicalURL)
@@ -792,11 +792,7 @@ func repoLockKey(repository common.Repository) string {
 }
 
 func activityDays() int {
-	if viper.IsSet("ACTIVITY_DAYS") {
-		return viper.GetInt("ACTIVITY_DAYS")
-	}
-
-	return 60
+	return config.Get().ActivityDays
 }
 
 func (c *Crawler) crawl() error {

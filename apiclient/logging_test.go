@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/developer-overheid-nl/don-crawler/internal/loggingtest"
+	"github.com/developer-overheid-nl/don-crawler/internal/retryhttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -38,10 +39,14 @@ func TestNewClientLogsMissingOptionalAuthenticationAtDebug(t *testing.T) {
 	assert.Contains(t, events[0]["msg"], "authentication is not configured")
 }
 
-func TestNewRetryableClientDisablesDefaultLogger(t *testing.T) {
+func TestNewRetryableClientRetriesThreeTimesWithSixtySecondAttempts(t *testing.T) {
 	client := newRetryableClient()
 
-	assert.Nil(t, client.Logger)
+	transport, ok := client.Transport.(*retryhttp.Transport)
+	require.True(t, ok, "transport = %T", client.Transport)
+	assert.Equal(t, 3, transport.RetryMax)
+	assert.Equal(t, 60*time.Second, transport.Client.Timeout)
+	assert.Zero(t, client.Timeout, "the time-out applies per attempt")
 }
 
 func TestPostRepositoryDoesNotLogPayloadAtDebug(t *testing.T) {

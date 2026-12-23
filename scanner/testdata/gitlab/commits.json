@@ -1,0 +1,21 @@
+[
+  {
+    "id": "01fbccdfb0c19ebb8ea852220277910f9ccc4c48",
+    "short_id": "01fbccdf",
+    "created_at": "2026-12-22T16:24:42.000+00:00",
+    "parent_ids": [
+      "52c302b7caca01c5933205b51f5f2c184b4fd505"
+    ],
+    "title": "chore(release): 3.71.0 [skip ci]",
+    "message": "chore(release): 3.71.0 [skip ci]\n\n## 3.71.0\n\n### 🚀 Features\n\n- feat(tokens): add last_used_ips to access tokens ([!3241](https://gitlab.com/gitlab-org/api/client-go/-/merge_requests/3241)) by [Kim Sondrup](https://gitlab.com/kimsondrup)\n\n# [3.71.0](https://gitlab.com/gitlab-org/api/client-go/compare/v3.70.1...v3.71.0) (2026-12-22)\n\n### Features\n\n* **tokens:** add last_used_ips to access tokens ([1808eee](https://gitlab.com/gitlab-org/api/client-go/commit/1808eeeecbbe11df5ab7bbb976abaf25ee33a2da))\n",
+    "author_name": "semantic-release-bot",
+    "author_email": "32174276+semantic-release-bot@users.noreply.github.com",
+    "authored_date": "2026-12-22T16:24:42.000+00:00",
+    "committer_name": "semantic-release-bot",
+    "committer_email": "32174276+semantic-release-bot@users.noreply.github.com",
+    "committed_date": "2026-12-22T16:24:42.000+00:00",
+    "trailers": {},
+    "extended_trailers": {},
+    "web_url": "https://gitlab.com/gitlab-org/api/client-go/-/commit/01fbccdfb0c19ebb8ea852220277910f9ccc4c48"
+  }
+]

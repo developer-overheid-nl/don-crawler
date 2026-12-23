@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/github"
 	"github.com/developer-overheid-nl/don-crawler/internal/loggingtest"
-	"github.com/google/go-github/v90/github"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -25,11 +25,7 @@ func captureScannerLogs(t *testing.T) *loggingtest.Recorder {
 func githubScannerForServer(t *testing.T, server *httptest.Server) GitHubScanner {
 	t.Helper()
 
-	baseURL := server.URL + "/"
-	client, err := github.NewClient(
-		github.WithHTTPClient(server.Client()),
-		github.WithURLs(&baseURL, nil),
-	)
+	client, err := github.NewClient(server.URL+"/", server.Client(), nil)
 	require.NoError(t, err)
 
 	return GitHubScanner{client: client, ctx: context.Background()}

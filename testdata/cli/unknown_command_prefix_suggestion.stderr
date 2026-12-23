@@ -1,0 +1,6 @@
+Error: unknown command "down" for "publiccode-crawler"
+
+Did you mean this?
+	download-publishers
+
+Run 'publiccode-crawler --help' for usage.

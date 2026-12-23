@@ -1,12 +1,11 @@
 package scanner
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"testing"
-
-	gitlab "gitlab.com/gitlab-org/api/client-go"
 )
 
 func TestNewGitlabClientUsesAnonymousAuth(t *testing.T) {
@@ -38,7 +37,7 @@ func TestNewGitlabClientUsesAnonymousAuth(t *testing.T) {
 		t.Fatalf("newGitlabClient returned error: %v", err)
 	}
 
-	_, _, err = client.Projects.GetProject("group/project", &gitlab.GetProjectOptions{})
+	_, _, err = client.GetProject(context.Background(), "group/project")
 	if err != nil {
 		t.Fatalf("GetProject returned error: %v", err)
 	}

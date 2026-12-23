@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
-	"github.com/spf13/viper"
+	"github.com/developer-overheid-nl/don-crawler/internal/config"
 )
 
 // ErrPubliccodeNotFound is returned when the root of a clone has no publiccode file.
@@ -24,7 +24,7 @@ func FindPubliccodeFile(repository common.Repository) (string, error) {
 	}
 
 	vendor, repo := common.SplitFullName(repository.Name)
-	path := filepath.Join(viper.GetString("DATADIR"), "repos", repository.URL.Host, vendor, repo, "gitClone")
+	path := filepath.Join(config.Get().DataDir, "repos", repository.URL.Host, vendor, repo, "gitClone")
 
 	if _, err := os.Stat(path); err != nil {
 		return "", err

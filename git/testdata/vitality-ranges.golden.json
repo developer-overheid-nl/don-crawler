@@ -1,0 +1,152 @@
+[
+  {
+    "Name": "userCommunity",
+    "Ranges": [
+      {
+        "Min": 0,
+        "Max": 2,
+        "Points": 4
+      },
+      {
+        "Min": 2,
+        "Max": 4,
+        "Points": 8
+      },
+      {
+        "Min": 4,
+        "Max": 8,
+        "Points": 12
+      },
+      {
+        "Min": 8,
+        "Max": 12,
+        "Points": 16
+      },
+      {
+        "Min": 12,
+        "Max": 16,
+        "Points": 20
+      },
+      {
+        "Min": 16,
+        "Max": 20,
+        "Points": 24
+      },
+      {
+        "Min": 20,
+        "Max": 24,
+        "Points": 28
+      },
+      {
+        "Min": 24,
+        "Max": 28,
+        "Points": 32
+      },
+      {
+        "Min": 28,
+        "Max": 10000,
+        "Points": 36
+      }
+    ]
+  },
+  {
+    "Name": "codeActivity",
+    "Ranges": [
+      {
+        "Min": 0,
+        "Max": 4,
+        "Points": 2
+      },
+      {
+        "Min": 4,
+        "Max": 6,
+        "Points": 8
+      },
+      {
+        "Min": 6,
+        "Max": 9,
+        "Points": 14
+      },
+      {
+        "Min": 9,
+        "Max": 12,
+        "Points": 20
+      },
+      {
+        "Min": 12,
+        "Max": 15,
+        "Points": 26
+      },
+      {
+        "Min": 15,
+        "Max": 18,
+        "Points": 32
+      },
+      {
+        "Min": 18,
+        "Max": 25,
+        "Points": 38
+      },
+      {
+        "Min": 25,
+        "Max": 30,
+        "Points": 44
+      },
+      {
+        "Min": 30,
+        "Max": 35,
+        "Points": 50
+      },
+      {
+        "Min": 35,
+        "Max": 10000,
+        "Points": 60
+      }
+    ]
+  },
+  {
+    "Name": "releaseHistory",
+    "Ranges": [
+      {
+        "Min": 0,
+        "Max": 1,
+        "Points": 20
+      },
+      {
+        "Min": 1,
+        "Max": 2,
+        "Points": 30
+      },
+      {
+        "Min": 2,
+        "Max": 4,
+        "Points": 40
+      },
+      {
+        "Min": 4,
+        "Max": 100,
+        "Points": 50
+      }
+    ]
+  },
+  {
+    "Name": "longevity",
+    "Ranges": [
+      {
+        "Min": 0,
+        "Max": 365,
+        "Points": 20
+      },
+      {
+        "Min": 365,
+        "Max": 730,
+        "Points": 30
+      },
+      {
+        "Min": 730,
+        "Max": 10000,
+        "Points": 35
+      }
+    ]
+  }
+]

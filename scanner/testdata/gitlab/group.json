@@ -1,0 +1,69 @@
+{
+  "id": 98461187,
+  "web_url": "https://gitlab.com/groups/gitlab-org/api",
+  "name": "API",
+  "path": "api",
+  "description": "This subgroup contains various client for the GitLab APIs.",
+  "visibility": "public",
+  "share_with_group_lock": false,
+  "require_two_factor_authentication": false,
+  "two_factor_grace_period": 48,
+  "project_creation_level": "developer",
+  "auto_devops_enabled": null,
+  "subgroup_creation_level": "maintainer",
+  "emails_disabled": false,
+  "emails_enabled": true,
+  "show_diff_preview_in_email": true,
+  "mentions_disabled": false,
+  "lfs_enabled": true,
+  "archived": false,
+  "math_rendering_limits_enabled": true,
+  "lock_math_rendering_limits_enabled": false,
+  "crm_enabled": true,
+  "resource_access_token_notify_inherited": false,
+  "lock_resource_access_token_notify_inherited": false,
+  "default_branch": null,
+  "default_branch_protection": 2,
+  "default_branch_protection_defaults": {
+    "allowed_to_push": [
+      {
+        "access_level": 40
+      }
+    ],
+    "allow_force_push": false,
+    "allowed_to_merge": [
+      {
+        "access_level": 40
+      }
+    ]
+  },
+  "avatar_url": null,
+  "request_access_enabled": false,
+  "full_name": "GitLab.org / API",
+  "full_path": "gitlab-org/api",
+  "created_at": "2024-12-04T10:11:47.063Z",
+  "parent_id": 9970,
+  "organization_id": 1,
+  "shared_runners_setting": "enabled",
+  "max_artifacts_size": null,
+  "marked_for_deletion_on": null,
+  "ldap_cn": null,
+  "ldap_access": null,
+  "wiki_access_level": "enabled",
+  "require_sha_for_merge": false,
+  "lock_require_sha_for_merge": false,
+  "require_two_factor_authentication_from_ancestor": true,
+  "marked_for_deletion": false,
+  "shared_with_groups": [],
+  "projects": [],
+  "shared_projects": [],
+  "shared_runners_minutes_limit": null,
+  "extra_shared_runners_minutes_limit": null,
+  "prevent_forking_outside_group": false,
+  "membership_lock": false,
+  "ip_restriction_ranges": null,
+  "allowed_email_domains_list": null,
+  "only_allow_merge_if_pipeline_succeeds": false,
+  "allow_merge_on_skipped_pipeline": false,
+  "only_allow_merge_if_all_discussions_are_resolved": false
+}

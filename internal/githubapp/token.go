@@ -19,8 +19,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"golang.org/x/oauth2"
 )
 
 const (
@@ -45,11 +43,6 @@ type TokenProvider struct {
 type tokenResponse struct {
 	Token     string `json:"token"`
 	ExpiresAt string `json:"expires_at"`
-}
-
-type tokenSource struct {
-	ctx      context.Context
-	provider *TokenProvider
 }
 
 var (
@@ -107,9 +100,12 @@ func NewTokenProviderFromEnv() (*TokenProvider, error) {
 	}, nil
 }
 
-// TokenSource exposes the provider as oauth2.TokenSource.
-func (p *TokenProvider) TokenSource(ctx context.Context) oauth2.TokenSource {
-	return &tokenSource{ctx: ctx, provider: p}
+// AccessToken returns a valid installation token, for use as a
+// github.TokenFunc.
+func (p *TokenProvider) AccessToken(ctx context.Context) (string, error) {
+	token, _, err := p.Token(ctx)
+
+	return token, err
 }
 
 // Token returns a cached installation token, refreshes near expiry.
@@ -189,19 +185,6 @@ func (p *TokenProvider) refreshToken(ctx context.Context) (string, time.Time, er
 	p.expiresAt = expiresAt
 
 	return p.accessTok, p.expiresAt, nil
-}
-
-func (t *tokenSource) Token() (*oauth2.Token, error) {
-	token, expiresAt, err := t.provider.Token(t.ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	return &oauth2.Token{
-		AccessToken: token,
-		TokenType:   "Bearer",
-		Expiry:      expiresAt,
-	}, nil
 }
 
 func (p *TokenProvider) buildJWT(now time.Time) (string, error) {

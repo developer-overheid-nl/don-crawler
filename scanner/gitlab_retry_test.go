@@ -10,15 +10,13 @@ import (
 	"testing"
 	"time"
 
-	gitlab "gitlab.com/gitlab-org/api/client-go"
+	"github.com/developer-overheid-nl/don-crawler/internal/forge/gitlab"
 )
 
 func TestGitlabRateLimitResetWithoutHeadersStillSignalsRateLimit(t *testing.T) {
 	resp := &gitlab.Response{
-		Response: &http.Response{
-			StatusCode: http.StatusTooManyRequests,
-			Header:     http.Header{},
-		},
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{},
 	}
 
 	reset, ok := gitlabRateLimitReset(resp, errors.New("rate limited"))
@@ -43,10 +41,8 @@ func TestGitlabCallWithRateLimitRetryRetriesOn429(t *testing.T) {
 
 		if attempts == 1 {
 			return 0, &gitlab.Response{
-				Response: &http.Response{
-					StatusCode: http.StatusTooManyRequests,
-					Header:     http.Header{},
-				},
+				StatusCode: http.StatusTooManyRequests,
+				Header:     http.Header{},
 			}, errors.New("rate limited")
 		}
 
@@ -75,10 +71,8 @@ func TestGitlabCallWithRateLimitRetryReturnsErrorAfterMaxRetries(t *testing.T) {
 	_, _, err := gitlabCallWithRateLimitRetry(context.Background(), "test-call", func() (int, *gitlab.Response, error) {
 		attempts++
 		return 0, &gitlab.Response{
-			Response: &http.Response{
-				StatusCode: http.StatusTooManyRequests,
-				Header:     http.Header{},
-			},
+			StatusCode: http.StatusTooManyRequests,
+			Header:     http.Header{},
 		}, errors.New("rate limited")
 	})
 
@@ -119,10 +113,8 @@ func TestGitlabCallWithRateLimitRetryRespectsContextCancellation(t *testing.T) {
 	_, _, err := gitlabCallWithRateLimitRetry(ctx, "test-call", func() (int, *gitlab.Response, error) {
 		attempts++
 		return 0, &gitlab.Response{
-			Response: &http.Response{
-				StatusCode: http.StatusTooManyRequests,
-				Header:     http.Header{},
-			},
+			StatusCode: http.StatusTooManyRequests,
+			Header:     http.Header{},
 		}, errors.New("rate limited")
 	})
 
@@ -150,10 +142,8 @@ func TestGitlabCallWithRateLimitRetryGivesUpOnLongWait(t *testing.T) {
 		attempts++
 
 		return 0, &gitlab.Response{
-			Response: &http.Response{
-				StatusCode: http.StatusTooManyRequests,
-				Header:     http.Header{"Ratelimit-Reset": []string{strconv.FormatInt(reset.Unix(), 10)}},
-			},
+			StatusCode: http.StatusTooManyRequests,
+			Header:     http.Header{"Ratelimit-Reset": []string{strconv.FormatInt(reset.Unix(), 10)}},
 		}, errors.New("rate limited")
 	})
 
@@ -192,7 +182,7 @@ func TestNewGitlabClientDoesNotRetryOn429(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, _, _ = client.Groups.GetGroup("top", &gitlab.GetGroupOptions{})
+	_, _, _ = client.GetGroup(context.Background(), "top")
 
 	if requests != 1 {
 		t.Fatalf("requests = %d, want 1: rate limits are handled (and logged) by gitlabCallWithRateLimitRetry", requests)

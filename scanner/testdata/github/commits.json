@@ -1,0 +1,84 @@
+[
+  {
+    "sha": "559ae85686c0b7db449c0b78b0e874cd9e2f3a3b",
+    "node_id": "C_kwDOQhpRndoAKDU1OWFlODU2ODZjMGI3ZGI0NDljMGI3OGIwZTg3NGNkOWUyZjNhM2I",
+    "commit": {
+      "author": {
+        "name": "dependabot[bot]",
+        "email": "49699333+dependabot[bot]@users.noreply.github.com",
+        "date": "2026-12-16T13:51:40Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-12-16T13:51:40Z"
+      },
+      "message": "build(deps): bump github.com/developer-overheid-nl/don-register-common (#133)\n\nBumps the go-minor-patch group with 1 update: [github.com/developer-overheid-nl/don-register-common](https://github.com/developer-overheid-nl/don-register-common).\n\n\nUpdates `github.com/developer-overheid-nl/don-register-common` from 0.5.0 to 0.5.1\n- [Release notes](https://github.com/developer-overheid-nl/don-register-common/releases)\n- [Changelog](https://github.com/developer-overheid-nl/don-register-common/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/developer-overheid-nl/don-register-common/compare/v0.5.0...v0.5.1)\n\n---\nupdated-dependencies:\n- dependency-name: github.com/developer-overheid-nl/don-register-common\n  dependency-version: 0.5.1\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: go-minor-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+      "tree": {
+        "sha": "d6bb92ca56b6a77631e6b99b9526655e23f00f32",
+        "url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/trees/d6bb92ca56b6a77631e6b99b9526655e23f00f32"
+      },
+      "url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/git/commits/559ae85686c0b7db449c0b78b0e874cd9e2f3a3b",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrIpdsCRC1aQ7uu5UhlAAAzNMQAGtdXYYlqbT+IguAVgpmBUan\nwdf2iEw2Ebxu52/bEADu7Qk8AlTABcSSq4qHWlXSn5bVUQoXvdzYMuGRHq5Mc1Sr\nJUk/SLKSItbJ3Xu2AwB8Y8f5eN+ftGvf3OCS7o/bnCDD7wLbrP0Uri5h9kaoO/oK\nkDSqXdZKVjCWn/f/9PnixnX/pACXlH0eceofxF3bi7K1jAtycWSajiwZtRIR2CZX\nh2YImm5AgzVZgDV1QTJnNZG8pycMRvgwU4AbPiXuPKJY995xOWfZ87ki1AxyfqnJ\nsxN9wczt4Nfv8e7wok+8JeucZp+PSVLiZ0yCZfFjZBgmmggIb9h/sV8dG7FYviN9\nKA8Zbcg0CxTaIPehI8E9D3VrwEH6tF5kKYamNrq/kUP39S+8Qknu7IqFf78ABPQt\nRwG6oLhS6MzZ4234LB8Wsfr+0i2kqFfxS1vE4FvPSBfqCrH64v4MeeOdAVoU9Cuq\nfUS2Y4iLYzypEPxOlie9rMODRhoWi8yYw4wijZpDaNFC2rnGmfQkE/qIQZDBtU/T\nTwOczoHTHs8YSdDglLOMBDgl9q4uGeBl5Cce6vsWAkeR4pBXq/vpH3EO0DE3a/ct\njLP0piuzJXuu360xa4e5Khzd5RYyzDWCDuGOGzm+ss1Al+RauZspLKuyzFg++0Fe\nNWoYqjUtbGcf6MGBvCBR\n=yqFk\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree d6bb92ca56b6a77631e6b99b9526655e23f00f32\nparent 65ba781b5f024425d649119e625f8be3a63ec461\nauthor dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com> 1797429100 +0100\ncommitter GitHub <noreply@github.com> 1797429100 +0100\n\nbuild(deps): bump github.com/developer-overheid-nl/don-register-common (#133)\n\nBumps the go-minor-patch group with 1 update: [github.com/developer-overheid-nl/don-register-common](https://github.com/developer-overheid-nl/don-register-common).\n\n\nUpdates `github.com/developer-overheid-nl/don-register-common` from 0.5.0 to 0.5.1\n- [Release notes](https://github.com/developer-overheid-nl/don-register-common/releases)\n- [Changelog](https://github.com/developer-overheid-nl/don-register-common/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/developer-overheid-nl/don-register-common/compare/v0.5.0...v0.5.1)\n\n---\nupdated-dependencies:\n- dependency-name: github.com/developer-overheid-nl/don-register-common\n  dependency-version: 0.5.1\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: go-minor-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+        "verified_at": "2026-12-16T13:51:40Z"
+      }
+    },
+    "url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/commits/559ae85686c0b7db449c0b78b0e874cd9e2f3a3b",
+    "html_url": "https://github.com/developer-overheid-nl/don-crawler/commit/559ae85686c0b7db449c0b78b0e874cd9e2f3a3b",
+    "comments_url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/commits/559ae85686c0b7db449c0b78b0e874cd9e2f3a3b/comments",
+    "author": {
+      "login": "dependabot[bot]",
+      "id": 49699333,
+      "node_id": "MDM6Qm90NDk2OTkzMzM=",
+      "avatar_url": "https://avatars.githubusercontent.com/in/29110?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/dependabot%5Bbot%5D",
+      "html_url": "https://github.com/apps/dependabot",
+      "followers_url": "https://api.github.com/users/dependabot%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/dependabot%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/dependabot%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/dependabot%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/dependabot%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/dependabot%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/dependabot%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/dependabot%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/dependabot%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "65ba781b5f024425d649119e625f8be3a63ec461",
+        "url": "https://api.github.com/repos/developer-overheid-nl/don-crawler/commits/65ba781b5f024425d649119e625f8be3a63ec461",
+        "html_url": "https://github.com/developer-overheid-nl/don-crawler/commit/65ba781b5f024425d649119e625f8be3a63ec461"
+      }
+    ]
+  }
+]

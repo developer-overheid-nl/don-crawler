@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/developer-overheid-nl/don-crawler/common"
+	"github.com/developer-overheid-nl/don-crawler/internal/config/configtest"
 	"github.com/developer-overheid-nl/don-crawler/internal/loggingtest"
-	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -118,8 +118,7 @@ func TestCloneAndLogActivityLogsFailureOnceAtWarning(t *testing.T) {
 
 func TestLastActivityFromGitLogsFallbackOnceAtWarning(t *testing.T) {
 	recorder := captureCrawlerLogs(t)
-	viper.Set("DATADIR", t.TempDir())
-	t.Cleanup(viper.Reset)
+	configtest.SetDataDir(t, t.TempDir())
 	updatedAt := time.Date(2026, time.January, 2, 3, 4, 5, 0, time.UTC)
 	repository := common.Repository{
 		Name:      "owner/repository",

@@ -1,0 +1,17 @@
+Error: unknown shorthand flag: 'n' in -n
+Usage:
+  publiccode-crawler [flags]
+  publiccode-crawler [command]
+
+Available Commands:
+  crawl               Crawl publiccode.yml files in publishers' repos.
+  crawl-software      Crawl a single software by its id.
+  download-publishers Download the list of repos and orgs from the onboarding portal.
+  help                Help about any command
+  version             Print the version number of the crawler.
+
+Flags:
+  -h, --help   help for publiccode-crawler
+
+Use "publiccode-crawler [command] --help" for more information about a command.
+

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -9,10 +8,10 @@ import (
 	"strings"
 
 	"github.com/developer-overheid-nl/don-crawler/cmd"
+	"github.com/developer-overheid-nl/don-crawler/internal/config"
 	applog "github.com/developer-overheid-nl/don-crawler/internal/logging"
-	commonlogging "github.com/developer-overheid-nl/don-register-common/logging"
-	"github.com/joho/godotenv"
-	"github.com/spf13/viper"
+	"github.com/developer-overheid-nl/don-register-common/v2/env"
+	commonlogging "github.com/developer-overheid-nl/don-register-common/v2/logging"
 )
 
 const applicationName = "don-crawler"
@@ -31,32 +30,20 @@ func init() {
 }
 
 func run() int {
-	// Load .env into process environment if present so Viper can pick it up.
-	if err := godotenv.Load(); err != nil {
-		applog.Event("application", "load_environment").WithError(err).Debug(".env not loaded")
+	// Load .env into the process environment if present. Variables that are
+	// already set are not overridden.
+	if err := env.Load(); err != nil {
+		applog.Event("application", "load_environment").WithError(err).Warn(".env not loaded")
 	}
 
-	// Read configurations.
-	viper.SetConfigName("config")
-	viper.AddConfigPath(".")
+	cfg, err := config.FromEnv()
+	if err != nil {
+		applog.Event("application", "read_config").WithError(err).Error("Configuration is invalid")
 
-	// Enable VIPER to read Environment Variables
-	viper.AutomaticEnv()
-
-	viper.SetDefault("DATADIR", "/app/data")
-	viper.SetDefault("ACTIVITY_DAYS", 60)
-	viper.SetDefault("ENABLE_FILE_LOG", false)
-	viper.SetDefault("CLEANUP_GIT_CLONES", true)
-	viper.SetDefault("LOG_LEVEL", "info")
-
-	if err := viper.ReadInConfig(); err != nil {
-		var notFoundError viper.ConfigFileNotFoundError
-		if !errors.As(err, &notFoundError) {
-			applog.Event("application", "read_config").WithError(err).Error("Config file could not be read")
-
-			return 1
-		}
+		return 1
 	}
+
+	config.Set(cfg)
 
 	logFile, err := configureLogging(os.Stdout)
 	if err != nil {
@@ -71,14 +58,14 @@ func run() int {
 		}
 	}()
 
-	if viper.GetBool("ENABLE_FILE_LOG") && strings.TrimSpace(viper.GetString("LOG_FILE")) != "" {
+	if cfg.EnableFileLog && cfg.LogFile != "" {
 		applog.Event("application", "configure_logging").
-			WithField("log_file", viper.GetString("LOG_FILE")).
+			WithField("log_file", cfg.LogFile).
 			Info("File logging enabled")
 	}
 
 	applog.Event("application", "configure_data_directory").
-		WithField("data_directory", viper.GetString("DATADIR")).
+		WithField("data_directory", cfg.DataDir).
 		Debug("Data directory configured")
 
 	if err := cmd.Execute(); err != nil {
@@ -89,17 +76,19 @@ func run() int {
 }
 
 func configureLogging(console io.Writer) (io.Closer, error) {
+	cfg := config.Get()
+
 	logger, err := commonlogging.NewJSONLogger(
 		console,
 		applicationName,
-		viper.GetString("LOG_LEVEL"),
+		cfg.LogLevel,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("configure shared logger: %w", err)
 	}
 
-	logPath := strings.TrimSpace(viper.GetString("LOG_FILE"))
-	if logPath == "" || !viper.GetBool("ENABLE_FILE_LOG") {
+	logPath := strings.TrimSpace(cfg.LogFile)
+	if logPath == "" || !cfg.EnableFileLog {
 		slog.SetDefault(logger)
 
 		return io.NopCloser(strings.NewReader("")), nil
@@ -113,7 +102,7 @@ func configureLogging(console io.Writer) (io.Closer, error) {
 	logger, err = commonlogging.NewJSONLogger(
 		io.MultiWriter(console, f),
 		applicationName,
-		viper.GetString("LOG_LEVEL"),
+		cfg.LogLevel,
 	)
 	if err != nil {
 		_ = f.Close()
