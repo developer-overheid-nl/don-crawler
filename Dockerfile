@@ -23,8 +23,6 @@ WORKDIR /app
 COPY --from=build /out/main ./main
 COPY vitality-ranges.yml ./
 
-ENV GIN_MODE=release
-
 EXPOSE 1337
 
 # tini as PID 1 reaps the child processes that git leaves behind (such as

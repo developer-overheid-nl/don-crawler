@@ -50,6 +50,11 @@ func runCLI(t *testing.T, args ...string) (string, string, int) {
 		"PATH=" + os.Getenv("PATH"),
 		"HOME=" + t.TempDir(),
 	}
+	// Met go test -cover schrijft de testbinary anders "warning: GOCOVERDIR
+	// not set" naar stderr.
+	if dir, ok := os.LookupEnv("GOCOVERDIR"); ok {
+		cmd.Env = append(cmd.Env, "GOCOVERDIR="+dir)
+	}
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
